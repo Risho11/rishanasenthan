@@ -1,161 +1,254 @@
 import { useEffect, useRef, useState } from 'react'
-import { MorphShape } from '../components/MorphShape'
+import { motion } from 'framer-motion'
+import { useReveal } from '../hooks/useReveal'
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Position page — two-column layout with a sticky MorphShape in the left column.
-// The shape transitions circle → square as the user scrolls from the
-// "Passion" section to the "Structure" section.
-//
-// All text in this file is placeholder. Edit the strings directly here,
-// or — if you prefer to keep all content in one place — move the text
-// into content/position.mdx and import it like the project pages.
+// Position page — morph shape in left column driven by scroll progress.
+// Edit all text strings directly in this file.
 // ─────────────────────────────────────────────────────────────────────────────
+
+const passionValues  = [
+  { label: 'Empathy',    text: '[How empathy governs your approach — Edit in Position.tsx]' },
+  { label: 'Creativity', text: '[Creativity as fuel — Edit in Position.tsx]' },
+  { label: 'Ethics',     text: '[Your ethical obligations as an engineering designer — Edit in Position.tsx]' },
+  { label: 'Curiosity',  text: '[Challenging assumptions and asking why — Edit in Position.tsx]' },
+]
+
+const structureValues = [
+  { label: 'Efficiency', text: '[Time as the governing constraint — Edit in Position.tsx]' },
+  { label: 'Scope',      text: '[Continuous scoping — what to focus on — Edit in Position.tsx]' },
+  { label: 'Priority',   text: '[Visual systems to quantify importance — Edit in Position.tsx]' },
+  { label: 'Clarity',    text: '[Documentation, transferability, hand-off readiness — Edit in Position.tsx]' },
+]
+
+// MorphSidebar — framer-motion driven by scroll progress between two refs
+function MorphSidebar({
+  passionRef,
+  structureRef,
+}: {
+  passionRef: React.RefObject<HTMLDivElement | null>
+  structureRef: React.RefObject<HTMLDivElement | null>
+}) {
+  const [progress, setProgress] = useState(0) // 0 = full circle, 1 = full square
+
+  useEffect(() => {
+    const handler = () => {
+      const pEl = passionRef.current
+      const sEl = structureRef.current
+      if (!pEl || !sEl) return
+
+      const passionBottom   = pEl.getBoundingClientRect().bottom
+      const structureTop    = sEl.getBoundingClientRect().top
+      const vh              = window.innerHeight
+
+      // Start morphing when passion section top exits viewport,
+      // finish when structure section top reaches middle of viewport
+      const rangeStart = vh * 0.6
+      const rangeEnd   = vh * 0.4
+
+      const rawProgress =
+        passionBottom < rangeStart
+          ? (rangeStart - passionBottom) / (rangeStart - rangeEnd + (rangeStart - structureTop))
+          : 0
+
+      setProgress(Math.min(1, Math.max(0, rawProgress)))
+    }
+
+    window.addEventListener('scroll', handler, { passive: true })
+    handler()
+    return () => window.removeEventListener('scroll', handler)
+  }, [passionRef, structureRef])
+
+  // Interpolated values
+  const borderRadius = `${50 - progress * 30}%` // 50% circle → 20% square
+  const r1 = Math.round(255 + (139 - 255) * progress)
+  const g1 = Math.round(77  + (92  - 77)  * progress)
+  const b1 = Math.round(109 + (246 - 109) * progress)
+  const r2 = Math.round(139 + (34  - 139) * progress)
+  const g2 = Math.round(92  + (211 - 92)  * progress)
+  const b2 = Math.round(246 + (238 - 246) * progress)
+
+  const background   = `linear-gradient(135deg, rgb(${r1},${g1},${b1}), rgb(${r2},${g2},${b2}))`
+  const glowColor    = progress < 0.5 ? 'rgba(255,77,109,0.3)' : 'rgba(139,92,246,0.3)'
+  const label        = progress < 0.5 ? 'Passion' : 'Structure'
+  const labelColor   = progress < 0.5 ? 'var(--clr-passion)' : 'var(--clr-purple)'
+
+  return (
+    <div className="hidden lg:flex flex-col items-center gap-6 sticky top-1/2 -translate-y-1/2 w-48 flex-shrink-0">
+      <div
+        className="morph-shape-base"
+        style={{
+          borderRadius,
+          background,
+          boxShadow: `0 0 60px ${glowColor}, 0 0 120px ${glowColor}`,
+          transition: 'all 0.15s ease',
+        }}
+      />
+      <p
+        className="font-display text-xs font-semibold uppercase tracking-[0.2em] transition-colors duration-500"
+        style={{ color: labelColor }}
+      >
+        {label}
+      </p>
+      {/* Progress bar */}
+      <div className="w-0.5 h-16 bg-surface2 rounded-full overflow-hidden">
+        <div
+          className="w-full rounded-full transition-all duration-150"
+          style={{
+            height: `${progress * 100}%`,
+            background: 'linear-gradient(to bottom, var(--clr-passion), var(--clr-purple))',
+          }}
+        />
+      </div>
+    </div>
+  )
+}
 
 export function Position() {
-  const [morphVariant, setMorphVariant] = useState<'circle' | 'square'>('circle')
+  useReveal()
   const passionRef   = useRef<HTMLDivElement>(null)
   const structureRef = useRef<HTMLDivElement>(null)
 
-  // IntersectionObserver drives the morph based on which section is in view.
-  // Adjust threshold / rootMargin to tune the transition timing.
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue
-          if (entry.target === structureRef.current) setMorphVariant('square')
-          if (entry.target === passionRef.current)   setMorphVariant('circle')
-        }
-      },
-      { threshold: 0.35, rootMargin: '-10% 0px -35% 0px' },
-    )
-
-    if (passionRef.current)   observer.observe(passionRef.current)
-    if (structureRef.current) observer.observe(structureRef.current)
-    return () => observer.disconnect()
-  }, [])
-
   return (
-    <div className="pt-16 page-enter">
+    <div className="pt-16">
 
-      {/* ── Dark header ──────────────────────────────────────────────────── */}
-      <section className="bg-void text-paper py-32 px-8">
-        <div className="max-w-4xl mx-auto">
-          <p className="font-body text-[11px] uppercase tracking-[0.25em] text-muted mb-7">
-            Position Statement
-          </p>
-          <h1
-            className="font-display font-black text-paper leading-[0.9] mb-8"
-            style={{ fontSize: 'clamp(3rem, 8vw, 5.5rem)' }}
+      {/* ── Hero header ──────────────────────────────────────────── */}
+      <section className="relative dot-grid overflow-hidden py-36 px-8">
+        <div className="orb orb-passion" style={{ top: '-10%', right: '10%' }} />
+        <div className="orb orb-purple"  style={{ bottom: '-20%', left: '5%' }} />
+
+        <div className="relative z-10 max-w-4xl mx-auto">
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="font-body text-xs uppercase tracking-[0.3em] text-purple mb-7"
           >
-            My Engineering<br />Design Position
-          </h1>
-          <p className="font-body text-lg max-w-xl leading-loose"
-             style={{ color: 'var(--clr-paper)', opacity: 0.55 }}>
-            [Introductory paragraph — frame the passion ↔ structure idea for the reader.
-            Edit this directly in src/pages/Position.tsx]
-          </p>
+            Position Statement
+          </motion.p>
+          <motion.h1
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.1 }}
+            className="font-display font-extrabold text-primary leading-[0.9] mb-8"
+            style={{ fontSize: 'clamp(3rem, 8vw, 6rem)' }}
+          >
+            My Engineering<br />
+            <span className="gradient-text">Design Position</span>
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.2 }}
+            className="font-body text-lg text-muted max-w-xl leading-loose"
+          >
+            [Introductory paragraph — frame the passion ↔ structure idea.
+            Edit directly in src/pages/Position.tsx]
+          </motion.p>
         </div>
       </section>
 
-      {/* ── Two-column: sticky morph + scrolling content ─────────────────── */}
+      {/* ── Two-column: sticky morph + content ───────────────────── */}
       <section className="max-w-6xl mx-auto px-8 py-28">
-        <div className="flex gap-16 xl:gap-28 items-start">
+        <div className="flex gap-20 xl:gap-32 items-start">
 
-          {/* Left: sticky MorphShape — hidden on mobile */}
-          <div className="hidden lg:block w-44 flex-shrink-0">
-            <div className="sticky flex flex-col items-center gap-5" style={{ top: '50vh', transform: 'translateY(-50%)' }}>
-              <MorphShape variant={morphVariant} />
-              <p className="font-body text-[10px] uppercase tracking-[0.2em] text-muted transition-all duration-700">
-                {morphVariant === 'circle' ? 'Passion' : 'Structure'}
-              </p>
-            </div>
-          </div>
+          <MorphSidebar passionRef={passionRef} structureRef={structureRef} />
 
-          {/* Right: scrollable content */}
-          <div className="flex-1 space-y-24">
+          <div className="flex-1 space-y-28">
 
-            {/* ─── PASSION ─────────────────────────────────────────────── */}
+            {/* PASSION */}
             <div ref={passionRef} className="scroll-mt-24">
-              <div className="h-px w-12 bg-passion mb-8" />
-              <h2 className="font-display font-black text-ink mb-6 leading-tight"
-                  style={{ fontSize: 'clamp(2.2rem, 5vw, 3.5rem)' }}>
-                Passion
-              </h2>
-              <p className="font-body text-base text-muted leading-loose max-w-prose mb-12">
-                [Your passion section — human-centered empathy, creativity, ethics,
-                challenging assumptions. Write your actual position here.]
-              </p>
-
-              {/* Governing values grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {[
-                  { label: 'Empathy',   text: '[How empathy governs your design approach. Edit in Position.tsx]' },
-                  { label: 'Creativity',text: '[Creativity as fuel — what this means to you. Edit in Position.tsx]' },
-                  { label: 'Ethics',    text: '[Your ethical obligations as an engineering designer. Edit in Position.tsx]' },
-                  { label: 'Curiosity', text: '[Challenging assumptions and asking why. Edit in Position.tsx]' },
-                ].map(({ label, text }) => (
-                  <div key={label} className="border-l-2 border-passion pl-5 py-1">
-                    <p className="font-display text-sm font-semibold text-ink mb-1.5">{label}</p>
+              <div className="reveal">
+                <div
+                  className="inline-block px-3 py-1 rounded-full text-xs font-body uppercase tracking-widest mb-7"
+                  style={{ background: 'var(--clr-passion-glow)', color: 'var(--clr-passion)' }}
+                >
+                  Passion
+                </div>
+                <h2
+                  className="font-display font-extrabold text-primary mb-6 leading-tight"
+                  style={{ fontSize: 'clamp(2.2rem, 5vw, 3.5rem)' }}
+                >
+                  The fuel that drives<br />human-centered design.
+                </h2>
+                <p className="font-body text-base text-muted leading-loose max-w-prose mb-12">
+                  [Your passion section — empathy, creativity, ethics, challenging assumptions.
+                  Write your actual position here. Edit in src/pages/Position.tsx]
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                {passionValues.map(({ label, text }, i) => (
+                  <div
+                    key={label}
+                    className={`reveal reveal-delay-${i + 1} glass-card rounded-xl p-6 border-l-4`}
+                    style={{ borderLeftColor: 'var(--clr-passion)' }}
+                  >
+                    <p className="font-display text-sm font-bold text-primary mb-2">{label}</p>
                     <p className="font-body text-sm text-muted leading-relaxed">{text}</p>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* ─── CONNECTOR ───────────────────────────────────────────── */}
-            <div className="flex items-start gap-6 py-2">
-              <div className="flex-shrink-0 pt-1">
+            {/* CONNECTOR */}
+            <div className="reveal flex items-start gap-8">
+              <div className="flex-shrink-0 pt-2">
                 <div
-                  className="w-px h-20"
-                  style={{ background: 'linear-gradient(to bottom, var(--clr-passion), var(--clr-structure))' }}
+                  className="w-0.5 h-24 rounded-full"
+                  style={{ background: 'linear-gradient(to bottom, var(--clr-passion), var(--clr-purple))' }}
                 />
               </div>
-              <p className="font-display text-lg font-light italic text-muted leading-relaxed max-w-sm pt-2">
-                [Transitional thought — how unconstrained passion is undirected,
-                and why structure channels it without suppressing it. Edit in Position.tsx]
-              </p>
+              <blockquote className="font-display text-xl font-light italic text-muted leading-relaxed max-w-sm pt-2">
+                [Transitional thought — how unconstrained passion without structure stays
+                undirected, and why the balance matters. Edit in src/pages/Position.tsx]
+              </blockquote>
             </div>
 
-            {/* ─── STRUCTURE ───────────────────────────────────────────── */}
+            {/* STRUCTURE */}
             <div ref={structureRef} className="scroll-mt-24">
-              <div className="h-px w-12 bg-structure mb-8" />
-              <h2 className="font-display font-black text-ink mb-6 leading-tight"
-                  style={{ fontSize: 'clamp(2.2rem, 5vw, 3.5rem)' }}>
-                Structure
-              </h2>
-              <p className="font-body text-base text-muted leading-loose max-w-prose mb-12">
-                [Your structure section — efficiency, scope, priority, clarity,
-                documentation as version history. Write your actual position here.]
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {[
-                  { label: 'Efficiency', text: '[Time as the governing constraint — iteration within limits. Edit in Position.tsx]' },
-                  { label: 'Scope',      text: '[Continuous scoping — what to focus on and what to cut. Edit in Position.tsx]' },
-                  { label: 'Priority',   text: '[Visual systems to quantify and communicate importance. Edit in Position.tsx]' },
-                  { label: 'Clarity',    text: '[Documentation, transferability, hand-off readiness. Edit in Position.tsx]' },
-                ].map(({ label, text }) => (
-                  <div key={label} className="border-l-2 border-structure pl-5 py-1">
-                    <p className="font-display text-sm font-semibold text-ink mb-1.5">{label}</p>
+              <div className="reveal">
+                <div
+                  className="inline-block px-3 py-1 rounded-full text-xs font-body uppercase tracking-widest mb-7"
+                  style={{ background: 'var(--clr-purple-glow)', color: 'var(--clr-purple)' }}
+                >
+                  Structure
+                </div>
+                <h2
+                  className="font-display font-extrabold text-primary mb-6 leading-tight"
+                  style={{ fontSize: 'clamp(2.2rem, 5vw, 3.5rem)' }}
+                >
+                  The lens that channels<br />passion into impact.
+                </h2>
+                <p className="font-body text-base text-muted leading-loose max-w-prose mb-12">
+                  [Your structure section — efficiency, scope, priority, clarity,
+                  documentation as version history. Edit in src/pages/Position.tsx]
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                {structureValues.map(({ label, text }, i) => (
+                  <div
+                    key={label}
+                    className={`reveal reveal-delay-${i + 1} glass-card rounded-xl p-6 border-l-4`}
+                    style={{ borderLeftColor: 'var(--clr-purple)' }}
+                  >
+                    <p className="font-display text-sm font-bold text-primary mb-2">{label}</p>
                     <p className="font-body text-sm text-muted leading-relaxed">{text}</p>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* ─── EVOLUTION ───────────────────────────────────────────── */}
-            <div className="border-t border-edge pt-14">
-              <p className="font-body text-[11px] uppercase tracking-[0.2em] text-muted mb-4">
+            {/* EVOLUTION */}
+            <div className="reveal border-t border-border pt-16">
+              <p className="font-body text-xs uppercase tracking-[0.25em] text-muted mb-4">
                 Evolution — since January 2026
               </p>
-              <h3 className="font-display text-3xl font-bold text-ink mb-6 leading-tight">
+              <h3 className="font-display text-3xl font-bold text-primary mb-6 leading-tight">
                 How my position has grown
               </h3>
               <p className="font-body text-base text-muted leading-loose max-w-prose">
-                [Reflect on how your position has shifted since your Praxis I position
-                statement. What has been reinforced? What has changed?
-                Edit directly in src/pages/Position.tsx]
+                [Reflect on how your position has shifted since your Praxis I position statement.
+                What has been reinforced? What has changed? Edit in src/pages/Position.tsx]
               </p>
             </div>
 

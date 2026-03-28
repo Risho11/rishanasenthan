@@ -1,34 +1,22 @@
-// EvidenceCard — container for figures, sketches, photos, tables, diagrams.
-// Usage in MDX:
-//   <EvidenceCard label="Figure 1" caption="Prototype sketch, October 2025">
-//     <img src="/images/lotion-sketch.jpg" alt="Lotion dispenser prototype sketch" />
-//   </EvidenceCard>
-
 import type { ReactNode } from 'react'
 
 interface EvidenceCardProps {
-  /** Short label shown in the top bar, e.g. "Figure 1" or "Prototype sketch" */
-  label?: string
-  /** Caption shown below the figure */
+  label?:   string
   caption?: string
   children: ReactNode
 }
 
 export function EvidenceCard({ label, caption, children }: EvidenceCardProps) {
   return (
-    <figure className="not-prose my-12 border border-edge rounded-md overflow-hidden">
+    <figure className="not-prose my-12 rounded-2xl overflow-hidden bg-surface">
       {label && (
-        <div className="px-6 py-3 bg-surface border-b border-edge">
-          <p className="font-body text-[11px] uppercase tracking-[0.15em] text-muted">
-            {label}
-          </p>
+        <div className="px-6 pt-5 pb-2">
+          <p className="font-body text-[10px] uppercase tracking-[0.2em] text-muted">{label}</p>
         </div>
       )}
-      <div className="p-6 bg-canvas flex justify-center">
-        {children}
-      </div>
+      <div className="p-6 flex justify-center bg-bg2 rounded-xl mx-3 mb-3">{children}</div>
       {caption && (
-        <figcaption className="px-6 py-3 border-t border-edge bg-surface">
+        <figcaption className="px-6 pb-5">
           <p className="font-body text-xs text-muted italic">{caption}</p>
         </figcaption>
       )}

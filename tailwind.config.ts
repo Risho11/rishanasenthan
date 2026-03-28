@@ -1,9 +1,5 @@
 import type { Config } from 'tailwindcss'
 
-// ─────────────────────────────────────────────────────────────────────────────
-// All colors here pull from CSS custom properties defined in src/index.css.
-// To change a color site-wide, update the variable in index.css — not here.
-// ─────────────────────────────────────────────────────────────────────────────
 export default {
   content: [
     './index.html',
@@ -13,39 +9,30 @@ export default {
   theme: {
     extend: {
       colors: {
-        // ── Backgrounds ─────────────────────────────────────
-        canvas:  'var(--clr-bg)',       // bg-canvas   : main warm off-white
-        void:    'var(--clr-bg-dark)',  // bg-void     : deep navy (hero / dark sections)
-        surface: 'var(--clr-surface)', // bg-surface  : card / section surface
+        // All pull from CSS custom properties in src/index.css
+        // Change the variable there — updates everywhere.
+        bg:       'var(--clr-bg)',
+        bg2:      'var(--clr-bg2)',
+        bg3:      'var(--clr-bg3)',
+        bg4:      'var(--clr-bg4)',
+        surface:  'var(--clr-surface)',
+        surface2: 'var(--clr-surface2)',
 
-        // ── Accent pair ─────────────────────────────────────
-        passion:   'var(--clr-passion)',   // warm terracotta
-        structure: 'var(--clr-structure)', // rich indigo
-        bridge:    'var(--clr-bridge)',    // muted purple
+        passion:   'var(--clr-passion)',
+        purple:    'var(--clr-purple)',
+        cyan:      'var(--clr-cyan)',
+        amber:     'var(--clr-amber)',
 
-        // ── Text ────────────────────────────────────────────
-        ink:   'var(--clr-ink)',   // near-black
-        paper: 'var(--clr-paper)',// light (on dark backgrounds)
-        muted: 'var(--clr-muted)',// secondary / captions
-
-        // ── Borders ─────────────────────────────────────────
-        edge:    'var(--clr-border)',
-        'edge-dk': 'var(--clr-border-dk)',
+        primary:  'var(--clr-text)',
+        muted:    'var(--clr-text2)',
+        dim:      'var(--clr-text3)',
+        border:   'var(--clr-border)',
+        border2:  'var(--clr-border2)',
       },
       fontFamily: {
-        // font-display → Fraunces  (change --font-display in index.css)
-        display: ['var(--font-display)', 'Georgia', 'serif'],
-        // font-body    → DM Sans   (change --font-body in index.css)
+        display: ['var(--font-display)', 'system-ui', 'sans-serif'],
         body:    ['var(--font-body)', 'system-ui', 'sans-serif'],
         sans:    ['var(--font-body)', 'system-ui', 'sans-serif'],
-      },
-      borderRadius: {
-        sm: 'var(--r-sm)',
-        md: 'var(--r-md)',
-        lg: 'var(--r-lg)',
-      },
-      maxWidth: {
-        prose: '68ch',
       },
     },
   },

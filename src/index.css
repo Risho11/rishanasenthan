@@ -1,0 +1,237 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   THEME VARIABLES
+   ─────────────────────────────────────────────────────────────────────────
+   Change one value here → updates everywhere across the site.
+   All Tailwind color utilities (bg-passion, text-ink, etc.) read from these.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  /* ── Backgrounds ──────────────────────────────────────────────────────── */
+  --clr-bg:       #F3F0EC;   /* main warm off-white  → bg-canvas  */
+  --clr-bg-dark:  #16162A;   /* deep navy (hero/dark) → bg-void   */
+  --clr-surface:  #ECEAE5;   /* card / section surface → bg-surface */
+
+  /* ── Accent pair: passion (warm) ↔ structure (cool) ──────────────────── */
+  --clr-passion:   #C8714A;  /* warm terracotta     → passion   */
+  --clr-structure: #4A5FA3;  /* rich indigo         → structure */
+  --clr-bridge:    #7A6BA8;  /* muted purple bridge → bridge    */
+
+  /* ── Text ────────────────────────────────────────────────────────────── */
+  --clr-ink:   #252535;      /* near-black with slight blue → ink   */
+  --clr-paper: #EDE9E3;      /* warm light (on dark bg)    → paper  */
+  --clr-muted: #8A8680;      /* secondary / captions       → muted  */
+
+  /* ── Borders ─────────────────────────────────────────────────────────── */
+  --clr-border:    rgba(37, 37, 53, 0.10);   /* light surfaces  → edge    */
+  --clr-border-dk: rgba(237, 233, 227, 0.12);/* dark surfaces   → edge-dk */
+
+  /* ── Typography ──────────────────────────────────────────────────────── */
+  /* Swap one name to change the font globally.                             */
+  /* Also update the Google Fonts URL in index.html to match.               */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body:    'DM Sans', system-ui, sans-serif;
+
+  /* ── Radii ───────────────────────────────────────────────────────────── */
+  --r-sm: 4px;
+  --r-md: 10px;
+  --r-lg: 20px;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BASE RESETS
+   ═══════════════════════════════════════════════════════════════════════════ */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--clr-bg);
+  color: var(--clr-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MORPH SHAPE
+   ─────────────────────────────────────────────────────────────────────────
+   Used on the Position page sticky sidebar.
+   Toggle .morph-shape--square via React state to animate the transition.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.morph-shape {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;                    /* circle */
+  background-color: var(--clr-passion);
+  transition:
+    border-radius    0.9s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.morph-shape--square {
+  border-radius: 24px;                     /* rounded square */
+  background-color: var(--clr-structure);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   HERO AMBIENT ORBS (Home page)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.orb-warm {
+  position: absolute;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(200, 113, 74, 0.13) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+  filter: blur(2px);
+}
+
+.orb-bridge {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(122, 107, 168, 0.18) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+  filter: blur(1px);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   NAV BACKDROP
+   ═══════════════════════════════════════════════════════════════════════════ */
+.nav-backdrop {
+  background-color: rgba(22, 22, 42, 0.93);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PROSE STYLES  (applied to .prose-port wrapper around MDX content)
+   ─────────────────────────────────────────────────────────────────────────
+   These style the raw markdown output (h2, h3, p, ul, li, etc.) rendered
+   inside project pages and the CTMFs page.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.prose-port h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  font-weight: 800;
+  color: var(--clr-ink);
+  margin-top: 4rem;
+  margin-bottom: 1rem;
+  line-height: 1.05;
+}
+
+.prose-port h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+  font-weight: 700;
+  color: var(--clr-ink);
+  margin-top: 2.5rem;
+  margin-bottom: 0.6rem;
+  line-height: 1.2;
+}
+
+.prose-port p {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--clr-muted);
+  line-height: 1.85;
+  margin-bottom: 1.25rem;
+  max-width: 68ch;
+}
+
+.prose-port ul,
+.prose-port ol {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 1.5rem;
+}
+
+.prose-port li {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  color: var(--clr-muted);
+  padding-left: 1.5rem;
+  position: relative;
+  margin-bottom: 0.5rem;
+  line-height: 1.7;
+}
+
+.prose-port li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: var(--clr-passion);
+  font-weight: 400;
+}
+
+.prose-port strong {
+  font-weight: 600;
+  color: var(--clr-ink);
+}
+
+.prose-port em {
+  font-style: italic;
+  color: var(--clr-muted);
+}
+
+.prose-port blockquote {
+  border-left: 2px solid var(--clr-bridge);
+  padding-left: 1.5rem;
+  margin: 2.5rem 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--clr-muted);
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+.prose-port hr {
+  border: none;
+  border-top: 1px solid var(--clr-border);
+  margin: 3rem 0;
+}
+
+.prose-port a {
+  color: var(--clr-structure);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.2s;
+}
+
+.prose-port a:hover {
+  color: var(--clr-passion);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PAGE FADE-IN ANIMATION
+   ═══════════════════════════════════════════════════════════════════════════ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.page-enter {
+  animation: fadeUp 0.45s ease forwards;
+}

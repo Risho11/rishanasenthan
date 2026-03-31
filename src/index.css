@@ -18,8 +18,8 @@
   --clr-bg2:      rgba(10, 8,  24, 0.55);
   --clr-bg3:      rgba(8,  12, 28, 0.55);
   --clr-bg4:      rgba(14, 6,  26, 0.55);
-  --clr-surface:  rgba(28, 22, 55, 0.72); /* card backgrounds                  */
-  --clr-surface2: rgba(38, 30, 68, 0.85); /* elevated card on hover            */
+  --clr-surface:  rgba(28, 22, 55, 0.82); /* card backgrounds                  */
+  --clr-surface2: rgba(42, 34, 72, 0.92); /* elevated card on hover            */
 
   /* ── Brand accents ─────────────────────────────────────────── */
   --clr-passion:  #FF4D6D;   /* coral-pink  — passion / energy   */
@@ -28,19 +28,19 @@
   --clr-amber:    #F59E0B;   /* amber          — represent       */
 
   /* ── Glow versions (for box-shadow / radial gradients) ─────── */
-  --clr-passion-glow: rgba(255, 77, 109, 0.22);
-  --clr-purple-glow:  rgba(139, 92, 246, 0.22);
-  --clr-cyan-glow:    rgba(34, 211, 238, 0.18);
-  --clr-amber-glow:   rgba(245, 158, 11, 0.18);
+  --clr-passion-glow: rgba(255, 77, 109, 0.35);
+  --clr-purple-glow:  rgba(139, 92, 246, 0.35);
+  --clr-cyan-glow:    rgba(34, 211, 238, 0.30);
+  --clr-amber-glow:   rgba(245, 158, 11, 0.28);
 
   /* ── Text ──────────────────────────────────────────────────── */
-  --clr-text:     #EEEEF8;   /* primary text                     */
-  --clr-text2:    #8888AA;   /* secondary / captions             */
-  --clr-text3:    #44445A;   /* very dim                         */
+  --clr-text:     #E2DFF8;   /* primary text — purple-lavender tint  */
+  --clr-text2:    #AAA8CC;   /* secondary / captions — cool violet   */
+  --clr-text3:    #4E4C6A;   /* very dim                             */
 
   /* ── Borders ───────────────────────────────────────────────── */
-  --clr-border:   rgba(139, 92, 246, 0.12);  /* default card border  */
-  --clr-border2:  rgba(139, 92, 246, 0.35);  /* hover / active border*/
+  --clr-border:   rgba(139, 92, 246, 0.32);  /* default card border  */
+  --clr-border2:  rgba(139, 92, 246, 0.70);  /* hover / active border*/
 
   /* ── Fonts ─────────────────────────────────────────────────── */
   /* Change name here + in index.html Google Fonts URL            */
@@ -63,12 +63,13 @@ body {
      ──────────────────────────────────────────────────────────────────────── */
   background-color: var(--clr-bg-base);
   background-image:
-    radial-gradient(ellipse 900px 800px at 10% 8%,  rgba(139, 92, 246, 0.30) 0%, transparent 65%),
-    radial-gradient(ellipse 700px 600px at 88% 18%, rgba(255, 77, 109, 0.22) 0%, transparent 60%),
-    radial-gradient(ellipse 800px 700px at 5%  42%, rgba(34, 211, 238, 0.15) 0%, transparent 60%),
-    radial-gradient(ellipse 600px 500px at 85% 58%, rgba(139, 92, 246, 0.20) 0%, transparent 58%),
-    radial-gradient(ellipse 700px 600px at 15% 75%, rgba(255, 77, 109, 0.14) 0%, transparent 60%),
-    radial-gradient(ellipse 500px 400px at 75% 90%, rgba(34, 211, 238, 0.18) 0%, transparent 55%);
+    radial-gradient(ellipse 1000px 900px at 10% 8%,  rgba(139, 92, 246, 0.45) 0%, transparent 65%),
+    radial-gradient(ellipse 800px 700px at 88% 18%,  rgba(255, 77, 109, 0.38) 0%, transparent 60%),
+    radial-gradient(ellipse 900px 800px at 5%  42%,  rgba(34, 211, 238, 0.28) 0%, transparent 60%),
+    radial-gradient(ellipse 700px 600px at 85% 58%,  rgba(139, 92, 246, 0.32) 0%, transparent 58%),
+    radial-gradient(ellipse 750px 650px at 15% 75%,  rgba(255, 77, 109, 0.24) 0%, transparent 60%),
+    radial-gradient(ellipse 600px 500px at 75% 90%,  rgba(34, 211, 238, 0.30) 0%, transparent 55%),
+    radial-gradient(ellipse 500px 450px at 50% 50%,  rgba(245, 158, 11, 0.10) 0%, transparent 60%);
   background-attachment: fixed;
   color: var(--clr-text);
   font-family: var(--font-body);
@@ -80,10 +81,11 @@ body {
    GRADIENT TEXT UTILITY
    ═══════════════════════════════════════════════════════════════ */
 .gradient-text {
-  background: linear-gradient(135deg, var(--clr-passion) 0%, var(--clr-purple) 50%, var(--clr-cyan) 100%);
+  background: linear-gradient(130deg, var(--clr-passion) 0%, #C84CF5 40%, var(--clr-cyan) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  filter: drop-shadow(0 0 24px rgba(200, 76, 245, 0.35));
 }
 
 .gradient-text-purple {
@@ -98,8 +100,8 @@ body {
    DOT GRID BACKGROUND
    ═══════════════════════════════════════════════════════════════ */
 .dot-grid {
-  background-image: radial-gradient(rgba(139, 92, 246, 0.07) 1px, transparent 1px);
-  background-size: 32px 32px;
+  background-image: radial-gradient(rgba(139, 92, 246, 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -114,23 +116,23 @@ body {
 }
 
 .orb-passion {
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle, var(--clr-passion-glow) 0%, transparent 70%);
+  width: 700px;
+  height: 700px;
+  background: radial-gradient(circle, rgba(255, 77, 109, 0.40) 0%, transparent 70%);
   animation: floatA 12s ease-in-out infinite;
 }
 
 .orb-purple {
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, var(--clr-purple-glow) 0%, transparent 70%);
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.40) 0%, transparent 70%);
   animation: floatB 15s ease-in-out infinite;
 }
 
 .orb-cyan {
-  width: 400px;
-  height: 400px;
-  background: radial-gradient(circle, var(--clr-cyan-glow) 0%, transparent 70%);
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.35) 0%, transparent 70%);
   animation: floatC 10s ease-in-out infinite;
 }
 
@@ -156,12 +158,15 @@ body {
   background: var(--clr-surface);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  transition: box-shadow 0.35s ease, transform 0.35s ease, background 0.35s ease;
+  border: 1px solid var(--clr-border);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255,255,255,0.04);
+  transition: box-shadow 0.35s ease, transform 0.35s ease, background 0.35s ease, border-color 0.35s ease;
 }
 
 .glass-card:hover {
   background: var(--clr-surface2);
-  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.4), 0 0 40px var(--clr-purple-glow);
+  border-color: var(--clr-border2);
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.45), 0 0 50px var(--clr-purple-glow), inset 0 1px 0 rgba(255,255,255,0.06);
   transform: translateY(-4px);
 }
 
@@ -231,7 +236,10 @@ body {
   font-family: var(--font-display);
   font-size: clamp(1.8rem, 4vw, 2.6rem);
   font-weight: 700;
-  color: var(--clr-text);
+  background: linear-gradient(90deg, var(--clr-text) 0%, #A8A4E8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   margin-top: 4rem;
   margin-bottom: 1rem;
   line-height: 1.1;
@@ -241,7 +249,7 @@ body {
   font-family: var(--font-display);
   font-size: clamp(1.2rem, 2.5vw, 1.5rem);
   font-weight: 600;
-  color: var(--clr-text);
+  color: #B0ACE4;
   margin-top: 2.5rem;
   margin-bottom: 0.6rem;
 }
@@ -272,7 +280,7 @@ body {
   color: var(--clr-purple);
 }
 
-.prose-port strong { font-weight: 600; color: var(--clr-text); }
+.prose-port strong { font-weight: 600; color: #B8B4F0; }
 .prose-port em     { font-style: italic; color: var(--clr-text2); }
 
 .prose-port blockquote {
@@ -285,7 +293,13 @@ body {
   line-height: 1.7;
 }
 
-.prose-port hr { border: none; border-top: 1px solid var(--clr-border); margin: 3rem 0; }
+.prose-port hr {
+  border: none;
+  height: 1px;
+  background: linear-gradient(90deg, var(--clr-passion) 0%, var(--clr-purple) 50%, var(--clr-cyan) 100%);
+  opacity: 0.25;
+  margin: 3rem 0;
+}
 
 .prose-port a {
   color: var(--clr-purple);

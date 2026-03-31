@@ -8,9 +8,9 @@ import { useReveal } from '../hooks/useReveal'
 // ─────────────────────────────────────────────────────────────────────────────
 
 const passionValues  = [
-  { label: 'Empathy',    text: '[How empathy governs your approach — Edit in Position.tsx]' },
+  { label: 'Connection',    text: '[How empathy governs your approach — Edit in Position.tsx]' },
   { label: 'Creativity', text: '[Creativity as fuel — Edit in Position.tsx]' },
-  { label: 'Ethics',     text: '[Your ethical obligations as an engineering designer — Edit in Position.tsx]' },
+  { label: 'Ethics',     text: 'Dealing with real people and real consequences requires that every decision is made with stakeholder needs in mind.' },
   { label: 'Curiosity',  text: '[Challenging assumptions and asking why — Edit in Position.tsx]' },
 ]
 
@@ -37,19 +37,20 @@ function MorphSidebar({
       const sEl = structureRef.current
       if (!pEl || !sEl) return
 
-      const passionBottom   = pEl.getBoundingClientRect().bottom
-      const structureTop    = sEl.getBoundingClientRect().top
-      const vh              = window.innerHeight
+      const vh = window.innerHeight
 
-      // Start morphing when passion section top exits viewport,
-      // finish when structure section top reaches middle of viewport
-      const rangeStart = vh * 0.6
-      const rangeEnd   = vh * 0.4
+      // Use stable page-relative positions (offsetTop doesn't change on scroll)
+      const passionMidY   = pEl.offsetTop + pEl.offsetHeight * 0.65
+      const structureMidY = sEl.offsetTop + sEl.offsetHeight * 0.35
 
-      const rawProgress =
-        passionBottom < rangeStart
-          ? (rangeStart - passionBottom) / (rangeStart - rangeEnd + (rangeStart - structureTop))
-          : 0
+      // Morph starts when passionMidY scrolls to viewport center,
+      // ends when structureMidY scrolls to viewport center.
+      // This spans the full gap between sections → very gradual.
+      const startScroll = passionMidY   - vh * 0.5
+      const endScroll   = structureMidY - vh * 0.5
+      const range       = endScroll - startScroll
+
+      const rawProgress = range > 0 ? (window.scrollY - startScroll) / range : 0
 
       setProgress(Math.min(1, Math.max(0, rawProgress)))
     }
@@ -60,7 +61,7 @@ function MorphSidebar({
   }, [passionRef, structureRef])
 
   // Interpolated values
-  const borderRadius = `${50 - progress * 30}%` // 50% circle → 20% square
+  const borderRadius = `${50 - progress * 46}%` // 50% circle → 4% near-square
   const r1 = Math.round(255 + (139 - 255) * progress)
   const g1 = Math.round(77  + (92  - 77)  * progress)
   const b1 = Math.round(109 + (246 - 109) * progress)
@@ -69,8 +70,12 @@ function MorphSidebar({
   const b2 = Math.round(246 + (238 - 246) * progress)
 
   const background   = `linear-gradient(135deg, rgb(${r1},${g1},${b1}), rgb(${r2},${g2},${b2}))`
-  const glowColor    = progress < 0.5 ? 'rgba(255,77,109,0.3)' : 'rgba(139,92,246,0.3)'
+  const glowR        = Math.round(255 + (139 - 255) * progress)
+  const glowG        = Math.round(77  + (92  - 77)  * progress)
+  const glowB        = Math.round(109 + (246 - 109) * progress)
+  const glowColor    = `rgba(${glowR},${glowG},${glowB},0.35)`
   const label        = progress < 0.5 ? 'Passion' : 'Structure'
+  const labelOpacity = progress < 0.4 ? 1 : progress > 0.6 ? 1 : 1 - Math.abs(progress - 0.5) * 3
   const labelColor   = progress < 0.5 ? 'var(--clr-passion)' : 'var(--clr-purple)'
 
   return (
@@ -81,12 +86,12 @@ function MorphSidebar({
           borderRadius,
           background,
           boxShadow: `0 0 60px ${glowColor}, 0 0 120px ${glowColor}`,
-          transition: 'all 0.15s ease',
+          transition: 'box-shadow 0.4s ease',
         }}
       />
       <p
-        className="font-display text-xs font-semibold uppercase tracking-[0.2em] transition-colors duration-500"
-        style={{ color: labelColor }}
+        className="font-display text-xs font-semibold uppercase tracking-[0.2em]"
+        style={{ color: labelColor, opacity: labelOpacity, transition: 'color 0.3s ease, opacity 0.15s ease' }}
       >
         {label}
       </p>

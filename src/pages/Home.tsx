@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion, useMotionValue, useTransform, animate } from 'framer-motion'
 import { useReveal } from '../hooks/useReveal'
+
+// ── Toggle: set false to hide the two small accent shapes beside the hero shape
+const SHOW_EXTRA_SHAPES = true
 
 // ── Project cards — edit description and subtitle here ───────────────────────
 const projectCards = [
@@ -37,31 +40,81 @@ const projectCards = [
   },
 ]
 
-// Auto-morphing hero shape — cycles circle ↔ square every 4 s
-function HeroShape() {
-  const [isSquare, setIsSquare] = useState(false)
+// Main hero shape + optional accent shapes, all sharing one motion value.
+// useMotionValue + animate (not useState) means zero React re-renders during
+// the morph — that's what eliminates the choppiness.
+function HeroShapeArea() {
+  const progress = useMotionValue(0)
 
   useEffect(() => {
-    const id = setInterval(() => setIsSquare(v => !v), 4000)
-    return () => clearInterval(id)
-  }, [])
+    let target = 1
+    let tid: ReturnType<typeof setTimeout>
+    const step = (delay: number) => {
+      tid = setTimeout(() => {
+        animate(progress, target, { duration: 2.6, ease: [0.4, 0, 0.2, 1] })
+        target = 1 - target
+        step(4500)
+      }, delay)
+    }
+    step(1200) // first morph after entrance animation settles
+    return () => { clearTimeout(tid); progress.stop() }
+  }, [progress])
+
+  // Main shape derived values
+  const mainRadius = useTransform(progress, [0, 1], ['50%', '28px'])
+  const mainRotate = useTransform(progress, [0, 1], [0, 15])
+  const mainL1     = useTransform(progress, [0, 1], [1, 0])
+  const mainL2     = useTransform(progress, [0, 1], [0, 1])
+  const mainShadow = useTransform(progress, [0, 1], [
+    '0 0 90px rgba(255,77,109,0.50), 0 0 180px rgba(139,92,246,0.22)',
+    '0 0 90px rgba(139,92,246,0.50), 0 0 180px rgba(34,211,238,0.22)',
+  ])
+
+  // Mini shape mirrors the main (same progress, slightly different range)
+  const miniRadius = useTransform(progress, [0, 1], ['50%', '10px'])
+  const miniRotate = useTransform(progress, [0, 1], [0, -10])
+  const miniL1     = useTransform(progress, [0, 1], [0.9, 0])
+  const miniL2     = useTransform(progress, [0, 1], [0, 0.9])
 
   return (
-    <motion.div
-      animate={{
-        borderRadius: isSquare ? '24px' : '50%',
-        background: isSquare
-          ? 'linear-gradient(135deg, #8B5CF6 0%, #22D3EE 100%)'
-          : 'linear-gradient(135deg, #FF4D6D 0%, #8B5CF6 100%)',
-        boxShadow: isSquare
-          ? '0 0 80px rgba(139,92,246,0.35), 0 0 160px rgba(34,211,238,0.15)'
-          : '0 0 80px rgba(255,77,109,0.35), 0 0 160px rgba(139,92,246,0.15)',
-        rotate: isSquare ? 15 : 0,
-      }}
-      transition={{ duration: 2.4, ease: [0.4, 0, 0.2, 1] }}
-      style={{ width: 300, height: 300 }}
-      className="hidden lg:block flex-shrink-0"
-    />
+    <div className="hidden lg:flex items-center gap-10 flex-shrink-0">
+
+      {/* ── Accent shapes — left of main ──────────────────────── */}
+      {SHOW_EXTRA_SHAPES && (
+        <div className="flex flex-col items-center gap-8">
+          {/* Mini morph — mirrors the main shape */}
+          <motion.div style={{
+            width: 72, height: 72, flexShrink: 0,
+            position: 'relative', overflow: 'hidden',
+            borderRadius: miniRadius, rotate: miniRotate,
+            boxShadow: '0 0 24px rgba(139,92,246,0.30)',
+          }}>
+            <motion.div style={{ position: 'absolute', inset: 0, opacity: miniL1, background: 'linear-gradient(135deg, #FF4D6D, #8B5CF6)' }} />
+            <motion.div style={{ position: 'absolute', inset: 0, opacity: miniL2, background: 'linear-gradient(135deg, #8B5CF6, #22D3EE)' }} />
+          </motion.div>
+
+          {/* Hollow ring */}
+          <motion.div
+            style={{ width: 52, height: 52, flexShrink: 0, borderRadius: '50%', border: '2px solid rgba(34,211,238,0.40)' }}
+            animate={{ rotate: [0, 360], scale: [1, 1.12, 1] }}
+            transition={{
+              rotate: { duration: 20, repeat: Infinity, ease: 'linear' },
+              scale:  { duration: 6,  repeat: Infinity, ease: 'easeInOut' },
+            }}
+          />
+        </div>
+      )}
+
+      {/* ── Main shape ─────────────────────────────────────────── */}
+      <motion.div style={{
+        width: 300, height: 300, flexShrink: 0,
+        position: 'relative', overflow: 'hidden',
+        borderRadius: mainRadius, rotate: mainRotate, boxShadow: mainShadow,
+      }}>
+        <motion.div style={{ position: 'absolute', inset: 0, opacity: mainL1, background: 'linear-gradient(135deg, #FF4D6D 0%, #8B5CF6 100%)' }} />
+        <motion.div style={{ position: 'absolute', inset: 0, opacity: mainL2, background: 'linear-gradient(135deg, #8B5CF6 0%, #22D3EE 100%)' }} />
+      </motion.div>
+    </div>
   )
 }
 
@@ -79,6 +132,7 @@ export function Home() {
         <div className="orb orb-passion" style={{ top: '10%', right: '-5%' }} />
         <div className="orb orb-purple"  style={{ top: '55%', left: '-8%' }} />
         <div className="orb orb-cyan"    style={{ bottom: '10%', right: '20%' }} />
+
 
         <div className="relative z-10 max-w-6xl mx-auto px-8 py-28 w-full flex items-center justify-between gap-16">
           <div className="flex-1">
@@ -138,13 +192,13 @@ export function Home() {
             </motion.div>
           </div>
 
-          {/* Morphing shape */}
+          {/* Morphing shape + accent shapes */}
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1, delay: 0.4 }}
           >
-            <HeroShape />
+            <HeroShapeArea />
           </motion.div>
         </div>
 

@@ -26,70 +26,103 @@ const filterColors: Record<Filter, { active: string; border: string }> = {
   Represent: { active: 'var(--clr-amber)',   border: 'var(--clr-amber)' },
 }
 
-function CTMFCard({ id, name, strand, projects, explanation, evidence, assessment, bestUsedWhen }: (typeof ctmfs)[0]) {
+// Editorial list row — no card borders, pure typography + colour
+function CTMFRow({ id, name, strand, projects, explanation, evidence, assessment, bestUsedWhen, index }: (typeof ctmfs)[0] & { index: number }) {
   const [expanded, setExpanded] = useState(false)
   const meta = strandMeta[strand]
+  const num = String(index + 1).padStart(2, '0')
 
   return (
     <motion.article
       layout
       id={id}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.3 }}
-      className="glass-card rounded-2xl overflow-hidden scroll-mt-24"
-      style={{ borderLeft: `3px solid ${meta.color}` }}
+      initial={{ opacity: 0, x: -10 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 10 }}
+      transition={{ duration: 0.22, delay: Math.min(index * 0.04, 0.3) }}
+      className="scroll-mt-24 border-b"
+      style={{ borderBottomColor: 'rgba(139,92,246,0.12)' }}
     >
-      {/* Card header — always visible */}
       <button
         onClick={() => setExpanded(v => !v)}
-        className="w-full text-left px-8 py-6 flex items-start justify-between gap-6 hover:bg-surface2 transition-colors duration-200"
+        className="w-full text-left py-6 flex items-start gap-5 group rounded-lg transition-colors duration-150 hover:bg-white/[0.025] px-3 -mx-3"
       >
-        <div className="flex-1">
-          <div className="flex flex-wrap items-center gap-4 mb-3">
-            {/* Strand — color only, no badge */}
-            <span
-              className="font-display text-[11px] font-semibold uppercase tracking-[0.2em]"
-              style={{ color: meta.color }}
-            >
-              {strand}
-            </span>
-            <span className="font-body text-xs text-dim">{projects.join(' · ')}</span>
-          </div>
-          <h3 className="font-display text-xl font-bold text-primary">{name}</h3>
+        {/* Index number */}
+        <span
+          className="font-display text-2xl font-black flex-shrink-0 w-9 leading-none pt-0.5 transition-opacity duration-200"
+          style={{ color: meta.color, opacity: expanded ? 1 : 0.36 }}
+        >
+          {num}
+        </span>
+
+        {/* Name + one-line preview */}
+        <div className="flex-1 min-w-0">
+          <h3 className="font-display text-lg font-bold text-primary leading-snug mb-1.5 group-hover:text-white transition-colors duration-150">
+            {name}
+          </h3>
+          <p className="font-body text-sm text-muted leading-relaxed line-clamp-1 pr-4">
+            {explanation}
+          </p>
         </div>
+
+        {/* Strand badge + project chips */}
+        <div className="hidden sm:flex flex-col items-end gap-2 flex-shrink-0">
+          <span
+            className="font-display text-[10px] font-bold uppercase tracking-[0.18em] px-2.5 py-1 rounded"
+            style={{ background: meta.bg, color: meta.color }}
+          >
+            {strand}
+          </span>
+          <div className="flex gap-1 flex-wrap justify-end">
+            {projects.map(p => (
+              <span
+                key={p}
+                className="font-body text-[10px] text-dim px-2 py-0.5 rounded"
+                style={{ background: 'rgba(255,255,255,0.06)' }}
+              >
+                {p}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Chevron */}
         <motion.span
           animate={{ rotate: expanded ? 180 : 0 }}
           transition={{ duration: 0.2 }}
-          className="text-muted mt-1 flex-shrink-0"
-          style={{ color: meta.color }}
+          className="flex-shrink-0 text-sm mt-1.5"
+          style={{ color: meta.color, opacity: 0.7 }}
         >
           ▾
         </motion.span>
       </button>
 
-      {/* Expanded content */}
+      {/* Expanded detail panel */}
       <AnimatePresence initial={false}>
         {expanded && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
-            exit={{  height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: 'easeInOut' }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.28, ease: 'easeInOut' }}
             className="overflow-hidden"
           >
-            <div className="px-8 pb-8 pt-2 grid grid-cols-1 md:grid-cols-2 gap-8"
-                 style={{ borderTop: `1px solid rgba(139,92,246,0.08)` }}>
+            <div
+              className="ml-14 mb-8 mt-2 p-5 rounded-xl grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5"
+              style={{
+                background: `rgba(139,92,246,0.05)`,
+                borderLeft: `2px solid ${meta.color}`,
+              }}
+            >
               {[
-                { label: 'What it is',       text: explanation },
-                { label: 'Evidence of use',  text: evidence },
-                { label: 'Assessment',       text: assessment },
+                { label: 'What it is',      text: explanation },
+                { label: 'Evidence of use', text: evidence },
+                { label: 'Assessment',      text: assessment },
                 ...(bestUsedWhen ? [{ label: 'Best used when', text: bestUsedWhen }] : []),
               ].map(({ label, text }) => (
-                <div key={label} className="pt-6">
+                <div key={label}>
                   <p
-                    className="font-body text-[10px] uppercase tracking-[0.2em] mb-2"
+                    className="font-body text-[10px] uppercase tracking-[0.2em] mb-1.5"
                     style={{ color: meta.color }}
                   >
                     {label}
@@ -192,12 +225,21 @@ export function CTMFs() {
         </div>
       </div>
 
-      {/* ── CTMF Cards ───────────────────────────────────────────── */}
-      <div className="max-w-5xl mx-auto px-8 py-8 pb-28">
-        <motion.div layout className="space-y-4">
+      {/* ── CTMF List ────────────────────────────────────────────── */}
+      <div className="max-w-5xl mx-auto px-8 pb-28">
+        {/* Count line */}
+        <div className="flex items-center justify-between py-4 mb-2 border-b" style={{ borderColor: 'rgba(139,92,246,0.15)' }}>
+          <p className="font-body text-xs uppercase tracking-[0.2em] text-dim">
+            {filtered.length} {filtered.length === 1 ? 'ctmf' : 'ctmfs'}
+            {active !== 'All' && (
+              <span style={{ color: filterColors[active].active }}> · {active}</span>
+            )}
+          </p>
+        </div>
+        <motion.div layout>
           <AnimatePresence mode="popLayout">
-            {filtered.map((ctmf) => (
-              <CTMFCard key={ctmf.id} {...ctmf} />
+            {filtered.map((ctmf, i) => (
+              <CTMFRow key={ctmf.id} {...ctmf} index={i} />
             ))}
           </AnimatePresence>
         </motion.div>

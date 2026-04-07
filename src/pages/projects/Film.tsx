@@ -1,21 +1,12 @@
-import { ProjectLayout, type ProjectMeta } from '../../components/ProjectLayout'
+import { ProjectLayout } from '../../components/ProjectLayout'
+import { projects } from '../../portfolio.config'
 import FilmContent from '../../../content/projects/film.mdx'
 
-const meta: ProjectMeta = {
-  title:       'Filmography Enabler',
-  subtitle:    'Praxis II — Accessibility & Communication',
-  accentColor: 'purple',
-  oneLiner:    '[One sentence: helping a disabled individual pursue filmmaking. Edit in Film.tsx]',
-  ctmfIds: [
-    { id: 'stakeholder-mapping', name: 'Stakeholder Mapping' },
-    { id: 'externalization',     name: 'Externalization' },
-    { id: 'scope-management',    name: 'Scope Management' },
-  ],
-}
+const config = projects.find(p => p.id === 'film')!
 
 export function FilmPage() {
   return (
-    <ProjectLayout meta={meta}>
+    <ProjectLayout meta={config}>
       <FilmContent />
     </ProjectLayout>
   )

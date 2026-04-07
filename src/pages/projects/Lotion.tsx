@@ -1,21 +1,12 @@
-import { ProjectLayout, type ProjectMeta } from '../../components/ProjectLayout'
+import { ProjectLayout } from '../../components/ProjectLayout'
+import { projects } from '../../portfolio.config'
 import LotionContent from '../../../content/projects/lotion.mdx'
 
-const meta: ProjectMeta = {
-  title:       'Lotion Dispensing System',
-  subtitle:    'Praxis I — Accessibility Design',
-  accentColor: 'passion',
-  oneLiner:    '[One sentence: what was designed, for whom, and why. Edit in Lotion.tsx]',
-  ctmfIds: [
-    { id: 'how-might-we-statements', name: 'How Might We Statements' },
-    { id: 'comparison-matrix',       name: 'Comparison Matrix' },
-    { id: 'measurement-matrix',      name: 'Measurement Matrix' },
-  ],
-}
+const config = projects.find(p => p.id === 'lotion')!
 
 export function LotionPage() {
   return (
-    <ProjectLayout meta={meta}>
+    <ProjectLayout meta={config}>
       <LotionContent />
     </ProjectLayout>
   )

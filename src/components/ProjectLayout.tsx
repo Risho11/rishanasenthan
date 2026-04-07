@@ -2,16 +2,11 @@ import { type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useReveal } from '../hooks/useReveal'
+import type { ProjectConfig, AccentColor } from '../portfolio.config'
 
-export type AccentColor = 'passion' | 'purple' | 'cyan'
-
-export interface ProjectMeta {
-  title:       string
-  subtitle:    string
-  accentColor: AccentColor
-  oneLiner:    string
-  ctmfIds:     { id: string; name: string }[]
-}
+// ProjectMeta is now an alias for ProjectConfig so project pages can pass
+// their config entry directly without any local re-declaration.
+export type ProjectMeta = ProjectConfig
 
 const accentVars: Record<AccentColor, { clr: string; glow: string }> = {
   passion: { clr: 'var(--clr-passion)', glow: 'var(--clr-passion-glow)' },
@@ -78,34 +73,7 @@ export function ProjectLayout({ meta, children }: { meta: ProjectMeta; children:
         {children}
       </div>
 
-      {/* ── CTMF reference strip ─────────────────────────────────────── */}
-      {meta.ctmfIds.length > 0 && (
-        <div className="bg-bg2">
-          <div className="max-w-4xl mx-auto px-8 py-16">
-            <p className="font-body text-xs uppercase tracking-[0.25em] text-muted mb-6">
-              CTMFs used in this project
-            </p>
-            <div className="flex gap-3 flex-wrap">
-              {meta.ctmfIds.map(({ id, name }) => (
-                <Link
-                  key={id}
-                  to={`/ctmfs#${id}`}
-                  className="font-display text-sm font-semibold px-5 py-2.5 rounded-lg border transition-all duration-200 hover:-translate-y-0.5"
-                  style={{
-                    color: accent.clr,
-                    borderColor: accent.clr,
-                    background: accent.glow,
-                  }}
-                  onMouseOver={e => (e.currentTarget.style.boxShadow = `0 0 20px ${accent.glow}`)}
-                  onMouseOut={e  => (e.currentTarget.style.boxShadow = 'none')}
-                >
-                  {name}
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+      {/* CTMFReference chips inline in the MDX handle all CTMF navigation */}
     </div>
   )
 }

@@ -7,29 +7,27 @@ import { useReveal } from '../hooks/useReveal'
 // Edit all text strings directly in this file.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const passionValues  = [
-  { label: 'Connection',    text: '[How empathy governs your approach — Edit in Position.tsx]' },
-  { label: 'Creativity', text: '[Creativity as fuel — Edit in Position.tsx]' },
-  { label: 'Ethics',     text: 'Dealing with real people and real consequences requires that every decision is made with stakeholder needs in mind.' },
-  { label: 'Curiosity',  text: '[Challenging assumptions and asking why — Edit in Position.tsx]' },
-]
-
-const structureValues = [
-  { label: 'Efficiency', text: '[Time as the governing constraint — Edit in Position.tsx]' },
-  { label: 'Scope',      text: '[Continuous scoping — what to focus on — Edit in Position.tsx]' },
+// Primary structural values — given full treatment
+const structurePrimary = [
   { label: 'Priority',   text: '[Visual systems to quantify importance — Edit in Position.tsx]' },
-  { label: 'Clarity',    text: '[Documentation, transferability, hand-off readiness — Edit in Position.tsx]' },
+  { label: 'Clarity',    text: 'Simplicity is key in communication, which is essential in any human-centered project. In both communicating ideas to the design team and to external stakeholders, clarity and conciseness is the pathway to understanding.' },
 ]
 
-// MorphSidebar — framer-motion driven by scroll progress between two refs
+// Secondary structural values — brief, supporting
+const structureSecondary = [
+  { label: 'Time as a constraint',    text: '[Edit in Position.tsx]' },
+  { label: 'Knowing what to focus on', text: '[Edit in Position.tsx]' },
+]
+
+// MorphSidebar — sticky, stays centred in viewport while scrolling through the section
 function MorphSidebar({
   passionRef,
   structureRef,
 }: {
-  passionRef: React.RefObject<HTMLDivElement | null>
+  passionRef:   React.RefObject<HTMLDivElement | null>
   structureRef: React.RefObject<HTMLDivElement | null>
 }) {
-  const [progress, setProgress] = useState(0) // 0 = full circle, 1 = full square
+  const [progress, setProgress] = useState(0)
 
   useEffect(() => {
     const handler = () => {
@@ -37,22 +35,21 @@ function MorphSidebar({
       const sEl = structureRef.current
       if (!pEl || !sEl) return
 
-      const vh = window.innerHeight
+      const vh      = window.innerHeight
+      const scrollY = window.scrollY
 
-      // Use stable page-relative positions (offsetTop doesn't change on scroll)
-      const passionMidY   = pEl.offsetTop + pEl.offsetHeight * 0.65
-      const structureMidY = sEl.offsetTop + sEl.offsetHeight * 0.35
+      const passionTop    = pEl.getBoundingClientRect().top   + scrollY
+      const structureTop  = sEl.getBoundingClientRect().top   + scrollY
 
-      // Morph starts when passionMidY scrolls to viewport center,
-      // ends when structureMidY scrolls to viewport center.
-      // This spans the full gap between sections → very gradual.
+      const passionMidY   = passionTop  + pEl.offsetHeight * 0.65
+      // End slightly past the bottom of structure so morph fully completes
+      const structureEndY = structureTop + sEl.offsetHeight * 0.5
+
       const startScroll = passionMidY   - vh * 0.5
-      const endScroll   = structureMidY - vh * 0.5
-      const range       = endScroll - startScroll
+      const endScroll   = structureEndY - vh * 0.5
+      const range       = endScroll - startScroll -10
 
-      const rawProgress = range > 0 ? (window.scrollY - startScroll) / range : 0
-
-      setProgress(Math.min(1, Math.max(0, rawProgress)))
+      setProgress(Math.min(1, Math.max(0, range > 0 ? (scrollY - startScroll) / range : 0)))
     }
 
     window.addEventListener('scroll', handler, { passive: true })
@@ -60,8 +57,7 @@ function MorphSidebar({
     return () => window.removeEventListener('scroll', handler)
   }, [passionRef, structureRef])
 
-  // Interpolated values
-  const borderRadius = `${50 - progress * 46}%` // 50% circle → 4% near-square
+  const borderRadius = `${50 - progress * 46}%`
   const r1 = Math.round(255 + (139 - 255) * progress)
   const g1 = Math.round(77  + (92  - 77)  * progress)
   const b1 = Math.round(109 + (246 - 109) * progress)
@@ -95,7 +91,6 @@ function MorphSidebar({
       >
         {label}
       </p>
-      {/* Progress bar */}
       <div className="w-0.5 h-16 bg-surface2 rounded-full overflow-hidden">
         <div
           className="w-full rounded-full transition-all duration-150"
@@ -113,6 +108,7 @@ export function Position() {
   useReveal()
   const passionRef   = useRef<HTMLDivElement>(null)
   const structureRef = useRef<HTMLDivElement>(null)
+  const docRef       = useRef<HTMLElement>(null)
 
   return (
     <div className="pt-16">
@@ -154,6 +150,7 @@ export function Position() {
       </section>
 
       {/* ── Two-column: sticky morph + content ───────────────────── */}
+      {/* Includes Documentation so the sticky shape stays visible through it */}
       <section className="max-w-6xl mx-auto px-8 py-28">
         <div className="flex gap-20 xl:gap-32 items-start">
 
@@ -164,34 +161,51 @@ export function Position() {
             {/* PASSION */}
             <div ref={passionRef} className="scroll-mt-24">
               <div className="reveal">
-                <div
-                  className="inline-block px-3 py-1 rounded-full text-xs font-body uppercase tracking-widest mb-7"
-                  style={{ background: 'var(--clr-passion-glow)', color: 'var(--clr-passion)' }}
+                <p
+                  className="font-display text-sm font-bold uppercase tracking-[0.25em] mb-6"
+                  style={{ color: 'var(--clr-passion)' }}
                 >
                   Passion
-                </div>
+                </p>
                 <h2
-                  className="font-display font-extrabold text-primary mb-6 leading-tight"
-                  style={{ fontSize: 'clamp(2.2rem, 5vw, 3.5rem)' }}
+                  className="font-display font-extrabold text-primary mb-8 leading-tight"
+                  style={{ fontSize: 'clamp(2.8rem, 6vw, 4.5rem)' }}
                 >
                   The fuel that drives<br />human-centered design.
                 </h2>
-                <p className="font-body text-base text-muted leading-loose max-w-prose mb-12">
-                  [Your passion section — empathy, creativity, ethics, challenging assumptions.
-                  Write your actual position here. Edit in src/pages/Position.tsx]
-                </p>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                {passionValues.map(({ label, text }, i) => (
-                  <div
-                    key={label}
-                    className={`reveal reveal-delay-${i + 1} glass-card rounded-xl p-6 border-l-4`}
-                    style={{ borderLeftColor: 'var(--clr-passion)' }}
-                  >
-                    <p className="font-display text-sm font-bold text-primary mb-2">{label}</p>
-                    <p className="font-body text-sm text-muted leading-relaxed">{text}</p>
-                  </div>
-                ))}
+
+                {/* Core statement — pull-quote */}
+                <blockquote
+                  className="font-display font-semibold leading-snug mb-12 max-w-prose"
+                  style={{
+                    fontSize: 'clamp(1.15rem, 2.2vw, 1.45rem)',
+                    color: 'var(--clr-text)',
+                    borderLeft: '2px solid var(--clr-passion)',
+                    paddingLeft: '1.5rem',
+                  }}
+                >
+                  Engineering design is for people, by people — this means that stakeholders
+                  deserve nothing less than engineers who listen to their needs and are fully
+                  motivated to their values.
+                </blockquote>
+
+                <div className="reveal space-y-6 max-w-prose">
+                  <p className="font-body text-base text-muted leading-loose">
+                    Everything I do both on and off-campus is governed by passion, shaped by my
+                    artistic background and my curiosity. I work not with the inconsistent sense
+                    of intermittent motivation but a deep-seated passion towards a core goal that
+                    sticks through the highs and lows of every project.
+                  </p>
+                  <p className="font-body text-base text-muted leading-loose">
+                    Ideation and stakeholder understanding is best formed through creativity and
+                    curiosity that cannot be forced. If I cannot see myself passionate about a
+                    project, my philosophy is that I'm better off not doing it.
+                  </p>
+                  <p className="font-body text-base text-muted leading-loose">
+                    I intend to put my 100% into everything I work on — especially when dealing
+                    with real people and making decisions that have real consequences.
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -212,15 +226,15 @@ export function Position() {
             {/* STRUCTURE */}
             <div ref={structureRef} className="scroll-mt-24">
               <div className="reveal">
-                <div
-                  className="inline-block px-3 py-1 rounded-full text-xs font-body uppercase tracking-widest mb-7"
-                  style={{ background: 'var(--clr-purple-glow)', color: 'var(--clr-purple)' }}
+                <p
+                  className="font-display text-sm font-bold uppercase tracking-[0.25em] mb-6"
+                  style={{ color: 'var(--clr-purple)' }}
                 >
                   Structure
-                </div>
+                </p>
                 <h2
                   className="font-display font-extrabold text-primary mb-6 leading-tight"
-                  style={{ fontSize: 'clamp(2.2rem, 5vw, 3.5rem)' }}
+                  style={{ fontSize: 'clamp(2.8rem, 6vw, 4.5rem)' }}
                 >
                   The lens that channels<br />passion into impact.
                 </h2>
@@ -229,35 +243,130 @@ export function Position() {
                   documentation as version history. Edit in src/pages/Position.tsx]
                 </p>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                {structureValues.map(({ label, text }, i) => (
+
+              {/* Primary — Priority + Clarity, defined rows with left accent */}
+              <div className="space-y-3 mb-10">
+                {structurePrimary.map(({ label, text }, i) => (
                   <div
                     key={label}
-                    className={`reveal reveal-delay-${i + 1} glass-card rounded-xl p-6 border-l-4`}
-                    style={{ borderLeftColor: 'var(--clr-purple)' }}
+                    className={`reveal reveal-delay-${i + 1}`}
+                    style={{
+                      borderLeft: '2px solid rgba(139,92,246,0.45)',
+                      paddingLeft: '1.25rem',
+                      paddingTop: '1rem',
+                      paddingBottom: '1rem',
+                    }}
                   >
-                    <p className="font-display text-sm font-bold text-primary mb-2">{label}</p>
+                    <h3
+                      className="font-display font-bold text-primary mb-3 leading-tight"
+                      style={{ fontSize: 'clamp(1.2rem, 2.5vw, 1.6rem)', color: 'var(--clr-purple)' }}
+                    >
+                      {label}
+                    </h3>
+                    <p className="font-body text-base text-muted leading-relaxed max-w-prose">{text}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Secondary — compact two-column */}
+              <div className="grid grid-cols-2 gap-4">
+                {structureSecondary.map(({ label, text }, i) => (
+                  <div
+                    key={label}
+                    className={`reveal reveal-delay-${i + 3} rounded-xl p-5`}
+                    style={{ background: 'rgba(139,92,246,0.06)', border: '1px solid rgba(139,92,246,0.12)' }}
+                  >
+                    <p
+                      className="font-display text-[11px] font-bold uppercase tracking-[0.18em] mb-1.5"
+                      style={{ color: 'var(--clr-purple)', opacity: 0.7 }}
+                    >
+                      {label}
+                    </p>
                     <p className="font-body text-sm text-muted leading-relaxed">{text}</p>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* EVOLUTION */}
-            <div className="reveal border-t border-border pt-16">
-              <p className="font-body text-xs uppercase tracking-[0.25em] text-muted mb-4">
-                Evolution — since January 2026
-              </p>
-              <h3 className="font-display text-3xl font-bold text-primary mb-6 leading-tight">
-                How my position has grown
-              </h3>
-              <p className="font-body text-base text-muted leading-loose max-w-prose">
-                [Reflect on how your position has shifted since your Praxis I position statement.
-                What has been reinforced? What has changed? Edit in src/pages/Position.tsx]
-              </p>
-            </div>
-
           </div>
+        </div>
+      </section>
+
+      {/* ── Documentation — full-width centered section ──────────── */}
+      <section
+        ref={docRef}
+        className="relative py-28 px-8"
+        style={{ background: 'rgba(14, 10, 32, 0.45)' }}
+      >
+        <div className="orb orb-cyan" style={{ top: '0%', right: '-5%', opacity: 0.45 }} />
+        <div className="relative z-10 max-w-2xl mx-auto text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+          >
+            <p
+              className="font-display text-sm font-bold uppercase tracking-[0.25em] mb-6"
+              style={{ color: 'var(--clr-cyan)' }}
+            >
+              Documentation
+            </p>
+            <h2
+              className="font-display font-extrabold text-primary leading-tight mb-12"
+              style={{ fontSize: 'clamp(2.8rem, 6vw, 4.5rem)' }}
+            >
+              Work that can be<br />handed off and built on.
+            </h2>
+          </motion.div>
+          <div className="space-y-6 text-center">
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="font-body text-base text-muted leading-loose"
+            >
+              Rough documentation can be extremely helpful to get ideas flowing —
+              I usually set aside a document to 'brain dump' as trying to get things
+              right the first time inhibits passion and creativity. This provides insight into my thinking process and ____.
+            </motion.p>
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="font-body text-base text-muted leading-loose"
+            >
+              Team-wide documentation such as meeting minutes and frameworks for
+              conversation can aid in efficiency — most of the time spent working with team
+              members often involves explaining and understanding each other's ideas. With
+              a clear and concise framework of the current work and updates, a team member
+              can easily jump in at any point in the process, enabling flexibility.
+            </motion.p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Evolution ───────────────────────────────────────────────── */}
+      <section className="max-w-5xl mx-auto px-8 pb-28">
+        <div
+          className="reveal border-t pt-16"
+          style={{ borderColor: 'rgba(139,92,246,0.18)' }}
+        >
+          <p className="font-body text-xs uppercase tracking-[0.25em] text-muted mb-4">
+            Evolution — since January 2026
+          </p>
+          <h3
+            className="font-display font-bold text-primary mb-6 leading-tight"
+            style={{ fontSize: 'clamp(2rem, 4vw, 2.8rem)' }}
+          >
+            How my position has grown
+          </h3>
+          <p className="font-body text-base text-muted leading-loose max-w-prose">
+            [Reflect on how your position has shifted since your Praxis I position statement.
+            What has been reinforced? What has changed? Edit in src/pages/Position.tsx]
+          </p>
         </div>
       </section>
     </div>

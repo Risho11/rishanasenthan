@@ -1,21 +1,12 @@
-import { ProjectLayout, type ProjectMeta } from '../../components/ProjectLayout'
+import { ProjectLayout } from '../../components/ProjectLayout'
+import { projects } from '../../portfolio.config'
 import BridgeContent from '../../../content/projects/bridge.mdx'
 
-const meta: ProjectMeta = {
-  title:       'CIV102 Bridge Design',
-  subtitle:    'CIV102 — Structural Engineering',
-  accentColor: 'cyan',
-  oneLiner:    '[One sentence: the bridge project scope, your approach, key outcome. Edit in Bridge.tsx]',
-  ctmfIds: [
-    { id: 'prototyping-and-iteration', name: 'Prototyping & Iteration' },
-    { id: 'requirements-analysis',     name: 'Requirements Analysis' },
-    { id: 'testing-protocol',          name: 'Testing Protocol' },
-  ],
-}
+const config = projects.find(p => p.id === 'bridge')!
 
 export function BridgePage() {
   return (
-    <ProjectLayout meta={meta}>
+    <ProjectLayout meta={config}>
       <BridgeContent />
     </ProjectLayout>
   )

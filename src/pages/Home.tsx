@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useMotionValue, useTransform, animate } from 'framer-motion'
 import { useReveal } from '../hooks/useReveal'
-import { enabledProjects, siteText, type AccentColor } from '../portfolio.config'
+import { enabledProjects, siteText, type AccentColor } from '../../site/portfolio.config'
 
 // ── Accent CSS vars derived from accentColor string ──────────────────────────
 const accentMap: Record<AccentColor, { accent: string; glow: string }> = {

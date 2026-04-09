@@ -1,0 +1,115 @@
+{/* ═══════════════════════════════════════════════════════════════════════════
+    FILMOGRAPHY ENABLER — site/projects/film.mdx
+    ═══════════════════════════════════════════════════════════════════════════
+
+    EDITING THIS FILE
+    ─────────────────
+    1. ONE-PAGER  → site/portfolio.config.ts → film → onePager block
+    2. ANNOTATION → Sections below — write the design story
+    3. CTMF REFS  → <CTMFReference id="..." name="..." strand="..." />
+    4. FIGURES    → <EvidenceCard label="Figure N — Title" caption="...">
+                      <img src="/images/file.jpg" alt="..." className="w-full rounded" />
+                    </EvidenceCard>
+    5. POSITION   → <PositionReflection> ... </PositionReflection>
+    ═══════════════════════════════════════════════════════════════════════════ */}
+
+## Project Summary
+
+Develop a GoPro support system that allows Jonathan creative control in filming — to independently and intuitively manipulate the camera as he envisions it. Focus: simplicity, reduction of physical strain, and filming visibility.
+
+Jonathan is a filmmaker. The design challenge was not about giving him access to a camera — it was about giving him the same intuitive creative control that any filmmaker expects: framing a shot, adjusting angle, and capturing the moment he intended. The difference between "camera mounted on a stand" and "camera that I control" is the entire experience. Our design had to serve the latter.
+
+The opportunity was highly individualized. Jonathan's specific context, aspirations, and constraints shaped every decision the team made — and that required us to ask better questions, challenge our own assumptions, and document our thinking carefully enough that any team member could pick up where another left off.
+
+---
+
+## Process Annotation
+
+### Framing: Asking the Right Questions
+
+With such an individualized opportunity, the quality of the questions we asked at the outset determined the quality of the design space we could enter. The given RFP suggested a direction, but the more useful work was in understanding what *Jonathan* actually wanted to make — what kinds of shots he envisioned, what creative control meant to him specifically, and where current solutions fell short.
+
+Rescoping from the RFP's language to Jonathan's creative goals changed what the problem even was.
+
+<CTMFReference id="freewriting" name="Freewriting" strand="Frame" />
+
+Freewriting before team syncs helped me articulate my own understanding of Jonathan's context before bringing it to the group — treating each pre-meeting reflection as a mini-presentation of what I wanted the team to think about. This compressed discussion time and made the conversations more focused.
+
+<EvidenceCard label="Figure 1 — [Stakeholder framing artefact]" caption="[Caption: Jonathan's filmmaking context, goals, or the rescoped opportunity statement]">
+  {/* <img src="/images/film-framing.jpg" alt="Stakeholder framing" className="w-full rounded" /> */}
+  <div className="w-full h-48 bg-surface border border-edge rounded flex items-center justify-center">
+    <p className="font-body text-sm text-muted">[Rescoped opportunity statement, user context notes, or framing diagram]</p>
+  </div>
+</EvidenceCard>
+
+### Diverging: Challenging What We Assumed
+
+One of the most productive moments in the divergence process came from questioning assumptions that were embedded in how we had initially framed the problem — assumptions about what "camera control" required, what "simple" meant in Jonathan's hands, and what the physical form of the solution needed to look like.
+
+<CTMFReference id="challenge-assumptions" name="Challenging Assumptions" strand="Diverge" />
+
+Challenging those assumptions generated a wider variety of design concepts than classical brainstorming had produced. One concept devised through this process set up the basis for one of the two alternate designs we included alongside the final recommendation — it wouldn't have existed without the assumption challenge.
+
+<EvidenceCard label="Figure 2 — [Divergence output]" caption="[Caption: design concepts generated through assumption challenging, or the full range of directions considered]">
+  {/* <img src="/images/film-diverge.jpg" alt="Divergent design concepts" className="w-full rounded" /> */}
+  <div className="w-full h-48 bg-surface border border-edge rounded flex items-center justify-center">
+    <p className="font-body text-sm text-muted">[Ideation board, concept sketches, or assumption challenge output]</p>
+  </div>
+</EvidenceCard>
+
+### Converging: The Morph Chart
+
+As the idea space expanded, a new problem appeared: many concepts overlapped, and it was hard to track which ideas addressed which sub-problems. We were comparing things that weren't really comparable — conflating functionally different approaches under the same conversation.
+
+The morph chart resolved this. By decomposing the design into its major sub-functions (camera mounting, angle control, actuation mechanism, etc.) and listing alternative solutions for each, the chart made the underlying structure of the design space visible. A clear pattern emerged: two major categories — mechanical-control (MC) designs and remote-control (RC) designs — with distinct tradeoffs in complexity, reliability, and learnability.
+
+<CTMFReference id="morph-chart" name="Morph Chart" strand="Converge" />
+
+<EvidenceCard label="Figure 3 — [Morph chart]" caption="[Caption: the morph chart showing MC vs RC categories and the sub-function alternatives considered]">
+  {/* <img src="/images/film-morph.jpg" alt="Morph chart" className="w-full rounded" /> */}
+  <div className="w-full h-48 bg-surface border border-edge rounded flex items-center justify-center">
+    <p className="font-body text-sm text-muted">[Morph chart showing design sub-functions and alternatives]</p>
+  </div>
+</EvidenceCard>
+
+I also developed a numerical prioritization system to rank objectives — converting qualitative stakeholder values into scores that could be compared across concepts. This made the convergence discussion more equitable: every team member's input was weighted by the same framework rather than by whoever spoke most confidently.
+
+### Representing: Documentation and Externalization
+
+This project had more documentation work than either of the previous two. Designs needed to be easy to hand off — any team member should be able to pick up the current state of the design at any point and understand where we were and why.
+
+<CTMFReference id="externalization" name="Externalization" strand="Represent" />
+
+The BETA Bristol board became the primary externalization artefact: a physical document of the design at a specific point in time, structured so that handing it to someone would orient them faster than any verbal explanation. The principle behind it came from presentation work — treat every externalization as a communication problem, not a record-keeping problem. What do I want them to understand? What do they need to see to understand it?
+
+<EvidenceCard label="Figure 4 — [Externalization artefact]" caption="[Caption: the BETA Bristol board, a process diagram, or a documented design concept]">
+  {/* <img src="/images/film-externalization.jpg" alt="BETA Bristol board" className="w-full rounded" /> */}
+  <div className="w-full h-48 bg-surface border border-edge rounded flex items-center justify-center">
+    <p className="font-body text-sm text-muted">[BETA Bristol board, documentation system, or communication artefact]</p>
+  </div>
+</EvidenceCard>
+
+### The Final Design
+
+The final recommendation was a GoPro support system prioritizing simplicity, reduced physical strain, and filming visibility. The convergence process — morph chart, assumption challenges, and the numerical prioritization framework — all pointed toward a solution where simplicity was the design, not a constraint on it.
+
+What would have made it worse is adding more. More features, more modes, more options. For Jonathan, the value was in a system he could rely on intuitively — not one that required calibration or mode switching. Structure kept the solution honest.
+
+<EvidenceCard label="Figure 5 — [Final design]" caption="[Caption: the final recommended GoPro support system and how it gives Jonathan independent, intuitive camera control]">
+  {/* <img src="/images/film-final.jpg" alt="Final design" className="w-full rounded" /> */}
+  <div className="w-full h-48 bg-surface border border-edge rounded flex items-center justify-center">
+    <p className="font-body text-sm text-muted">[Final prototype photo, CAD render, or annotated design drawing]</p>
+  </div>
+</EvidenceCard>
+
+---
+
+<PositionReflection>
+This project is where my position on structure and communication did the most visible work.
+
+I found myself more drawn to this opportunity than any previous one — not because the problem was technically interesting, but because Jonathan was a specific person with a specific creative goal, and designing for *him* rather than for a general user category felt fundamentally different. That's the passion side of my position: genuine investment in the individual.
+
+Structure showed up in how I managed that investment. Freewriting before meetings kept my ideas organized before I shared them. The morph chart kept the idea space honest. The numerical prioritization system kept the convergence equitable. The documentation practices kept the project legible to everyone.
+
+What I grew into in this project — relative to Praxis I — was taking more responsibility for the overall flow and focus of team meetings. I worked on how to bring my values into the process rather than just into the product: not just what I was building, but how I was building it with people. That shift is visible in how I use CTMFs now — not as required checkboxes, but as systems for channeling what I care about into something another person can actually act on.
+</PositionReflection>

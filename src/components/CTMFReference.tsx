@@ -1,14 +1,7 @@
 import { Link } from 'react-router-dom'
-import { CTMF_LINKS_ENABLED } from '../portfolio.config'
-
-type Strand = 'Frame' | 'Diverge' | 'Converge' | 'Represent'
-
-const strandColor: Record<Strand, string> = {
-  Frame:     'var(--clr-passion)',
-  Diverge:   'var(--clr-purple)',
-  Converge:  'var(--clr-cyan)',
-  Represent: 'var(--clr-amber)',
-}
+import { CTMF_LINKS_ENABLED } from '../../site/portfolio.config'
+import { STRAND_META } from '../../site/strands'
+import type { Strand } from '../../site/ctmfs'
 
 interface CTMFReferenceProps {
   id:      string
@@ -17,7 +10,7 @@ interface CTMFReferenceProps {
 }
 
 export function CTMFReference({ id, name, strand }: CTMFReferenceProps) {
-  const color = strand ? strandColor[strand] : 'var(--clr-purple)'
+  const color = strand ? STRAND_META[strand].color : 'var(--clr-purple)'
 
   const inner = (
     <>

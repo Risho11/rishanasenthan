@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, v2]
   # Allows manual trigger from the Actions tab
   workflow_dispatch:
 
@@ -35,6 +35,12 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      # GitHub Pages doesn't support SPA routing — it 404s on any URL that
+      # isn't a real file. Copying index.html → 404.html makes GitHub Pages
+      # serve the React app for all routes; React Router then handles routing.
+      - name: Copy index.html to 404.html for SPA routing
+        run: cp dist/index.html dist/404.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

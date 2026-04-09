@@ -1,0 +1,93 @@
+{/* ═══════════════════════════════════════════════════════════════════════════
+    CIV102 BRIDGE DESIGN — site/projects/bridge.mdx
+    ═══════════════════════════════════════════════════════════════════════════
+
+    EDITING THIS FILE
+    ─────────────────
+    1. ONE-PAGER  → site/portfolio.config.ts → bridge → onePager block
+    2. ANNOTATION → Sections below — write the design story
+    3. CTMF REFS  → <CTMFReference id="..." name="..." strand="..." />
+    4. FIGURES    → <EvidenceCard label="Figure N — Title" caption="...">
+                      <img src="/images/file.jpg" alt="..." className="w-full rounded" />
+                    </EvidenceCard>
+    5. POSITION   → <PositionReflection> ... </PositionReflection>
+
+    FRAMING NOTE
+    ─────────────
+    Praxis CTMFs were not explicitly applied during this project, but the same
+    values show up implicitly. This annotation connects the engineering process
+    retroactively to those values — showing that structured design thinking is
+    not a Praxis-only concept.
+    ═══════════════════════════════════════════════════════════════════════════ */}
+
+## Project Summary
+
+The CIV102 bridge project asked our team to design a matboard bridge capable of withstanding the maximum possible load. The constraints were strict: a fixed material budget, a defined span, and a set of load conditions the bridge had to resist without failing. The challenge wasn't just structural — it was an optimization problem with seven simultaneous failure modes that had to be balanced against each other.
+
+Our team's bridge consists of a top deck, two webs with glue tabs on either side of the cross section, and a bottom flange arrangement informed by both reference designs and systematic iteration. The bridge succeeded in distributing load efficiently while remaining within the material budget, through a process that involved code-based analysis, structured design iteration, and explicit tradeoff navigation.
+
+---
+
+## Process Annotation
+
+### Establishing Goals: The Seven Failure Modes
+
+The underlying goal of the design and testing portion of the process involved was to balance seven failure loading conditions: flexural compression, flexural tension, shear force, glue shear force, and four plate buckling cases. The initial goal our team set was to make all seven failure modes trigger at the same applied load, i.e. to get the maximum applied load for those seven failure mode are as even as possible.
+
+To support analysis, I wrote a program that narrowed the evaluation space to the point of maximum bending moment on the bending moment diagram, with the option to customize start and end wheel positions. Doing this up front made every subsequent iteration faster by only focusing analysis on that pinpoint.
+
+<EvidenceCard label="Figure 1 — [BMD or structural analysis diagram]" caption="[Caption: the bending moment diagram showing the critical load point, or the Excel testing interface]">
+  {/* <img src="/images/bridge-bmd.jpg" alt="Bending moment diagram" className="w-full rounded" /> */}
+  <div className="w-full h-48 bg-surface border border-edge rounded flex items-center justify-center">
+    <p className="font-body text-sm text-muted">[BMD diagram, cross-section analysis, or Excel testing interface]</p>
+  </div>
+</EvidenceCard>
+
+### Design Iteration and TRIZ
+
+The testing program used an Excel file format to allow different cross-sectional designs to be evaluated without rewriting code for each iteration. Extra work was required to make sure the table format and subsequent testing code could work for any rectangular-based cross section, but it aligns directly with my values in efficiency and greatly streamlined the process. The goal was to minimize redundant work: once the analysis logic was written, changing the design should require only changing the input parameters.
+
+<CTMFReference id="testing-protocol" name="Testing Protocol" strand="Represent" />
+
+The main iteration cycle involved navigating connected relationships between the seven failure mode parameters, which helped me better understand the conditions that influence each variable. For example, increasing flange width (b) improved one failure mode (P1) while worsening another (P6) — they have an inverse relationship. P5 and P6 are coupled at the same thickness. 
+
+<CTMFReference id="triz" name="TRIZ" strand="Converge" />
+
+Although not explicitly used, the concept of considering connected values and condradicting structures was a major part of the preliminary iteration and testing process, strengthening understanding of the context and prioritize parameters to change. Figure 2 highlights notes on various 'trials' in which a specific aspect of the cross-section was changed.
+
+<EvidenceCard label="Figure 2 — [Design iteration comparison]" caption="[Caption: Design 0 vs Design 1, showing key changes to cross-section geometry]">
+  {/* <img src="/images/bridge-iterations.jpg" alt="Bridge design iterations" className="w-full rounded" /> */}
+  <div className="w-full h-48 bg-surface border border-edge rounded flex items-center justify-center">
+    <p className="font-body text-sm text-muted">[Cross-sectional iteration comparison or parameter analysis table]</p>
+  </div>
+</EvidenceCard>
+
+### Reference Design and Final Concept
+
+After iterating on the initial rectangular cross-section and optimizing variables for that design, we found that the Design 1 layout used more material than we were given, with two full layers and no . This directed a goal 'parameter change' of minimization of material use on top of simply strength. 
+
+A trapezoidal length cross-section was considered during divergence but ruled out — it wasn't feasible to test with our current code setup, and the construction risks (asymmetry, tilting) were hard to predict.
+
+Taking inspiration from the traditional pi-girder cross-sectional layout, we converged on two candidate iterations. The final design was the more material-efficient of the two — achieving strength gains through geometry rather than volume.
+
+<CTMFReference id="reference-design" name="Reference Design" strand="Frame" />
+
+<EvidenceCard label="Figure 3 — [Final bridge design]" caption="[Caption: the final cross-section and/or the completed bridge under load]">
+  {/* <img src="/images/bridge-final.jpg" alt="Final bridge design" className="w-full rounded" /> */}
+  <div className="w-full h-48 bg-surface border border-edge rounded flex items-center justify-center">
+    <p className="font-body text-sm text-muted">[Final bridge photo, cross-section diagram, or load test result]</p>
+  </div>
+</EvidenceCard>
+
+---
+
+<PositionReflection>
+I've found that values gained from the Praxis I project and how it shaped my position showed up frequently in this process.
+
+The decision to write a generalized testing program rather than a one-off analysis came from a conviction that redundant work is bad design. After realizing that starting with a clear context and framework streamlines the design process in the Praxis I project, I found that mentality showing up in many of my subsequent projects. If I had to rewrite code for every cross-section, I would have iterated less and understood less. Building the system well at the start was a structural decision that paid off throughout the project.
+
+This project taught me the importance of my own perspective and priorities as an engineering designer and the various ways in which my position comes through in a variety of situations. The design position I now articulate explicitly was already operating implicitly here.
+Understanding the context fully before making design decisions. Setting clear numeric goals before starting. Minimizing redundant work by building flexible systems. 
+
+What would change if I approached this project again with my current design vocabulary? I would have named the contradictions earlier, and I would have documented the reasoning behind each iteration more carefully. The process was rigorous, but much of it existed only in my head. That is the gap that explicit structure — and Represent-strand practices — are designed to close.
+</PositionReflection>

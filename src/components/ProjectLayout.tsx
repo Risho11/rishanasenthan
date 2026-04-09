@@ -2,7 +2,97 @@ import { type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useReveal } from '../hooks/useReveal'
-import type { ProjectConfig, AccentColor } from '../portfolio.config'
+import type { ProjectConfig, AccentColor } from '../../site/portfolio.config'
+
+// ── One-Pager Section ─────────────────────────────────────────────────────────
+// Always rendered between the hero and the project prose.
+// - If onePager images are configured in portfolio.config.ts → shows real images
+// - If not yet configured → shows a styled placeholder matching the real layout
+// To activate: uncomment the onePager block in portfolio.config.ts and add paths.
+
+type OnePager = NonNullable<ProjectConfig['onePager']>
+type AccentVars = { clr: string; glow: string }
+
+function OnePagerSection({ onePager, accent }: { onePager?: OnePager; accent: AccentVars }) {
+  const pageLabels = ['Page 1 — Front', 'Page 2 — Back']
+
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.55, delay: 0.15 }}
+      className="not-prose max-w-4xl mx-auto px-8 pt-16 pb-4"
+    >
+      {/* Section label */}
+      <p
+        className="font-body text-xs uppercase tracking-[0.28em] mb-6"
+        style={{ color: accent.clr }}
+      >
+        One-Pager Summary · Double-sided US Letter
+      </p>
+
+      {/* Two-column page spread */}
+      <div className="grid grid-cols-2 gap-6">
+        {pageLabels.map((label, i) => {
+          const imgSrc = i === 0 ? onePager?.front : onePager?.back
+          const imgAlt = i === 0
+            ? (onePager?.altFront ?? 'One-pager front')
+            : (onePager?.altBack  ?? 'One-pager back')
+          return (
+            <div key={label}>
+              <p className="font-body text-[11px] uppercase tracking-[0.18em] mb-3 text-muted">{label}</p>
+              <div
+                className="rounded-xl overflow-hidden"
+                style={{
+                  background: 'var(--clr-surface)',
+                  border: `1px solid ${accent.clr}33`,
+                  boxShadow: `0 0 40px ${accent.glow}22, 0 8px 32px rgba(0,0,0,0.35)`,
+                }}
+              >
+                {imgSrc ? (
+                  <img
+                    src={imgSrc}
+                    alt={imgAlt}
+                    className="w-full h-auto block"
+                    loading="lazy"
+                  />
+                ) : (
+                  /* Placeholder — shown until image paths are added to portfolio.config.ts */
+                  <div
+                    className="flex flex-col items-center justify-center gap-3"
+                    style={{
+                      height: 320,
+                      background: `${accent.clr}06`,
+                      borderRadius: 0,
+                    }}
+                  >
+                    <div
+                      className="rounded-lg flex items-center justify-center"
+                      style={{
+                        width: 48, height: 48,
+                        background: `${accent.clr}14`,
+                        border: `1.5px dashed ${accent.clr}40`,
+                      }}
+                    >
+                      <span style={{ color: accent.clr, fontSize: 22, opacity: 0.5 }}>+</span>
+                    </div>
+                    <p className="font-body text-xs text-center leading-relaxed px-8" style={{ color: accent.clr, opacity: 0.45 }}>
+                      Add image path in<br />
+                      <code style={{ fontFamily: 'monospace', fontSize: 11 }}>portfolio.config.ts → onePager</code>
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Divider before prose */}
+      <div className="h-px mt-16" style={{ background: `${accent.clr}18` }} />
+    </motion.section>
+  )
+}
 
 // ProjectMeta is now an alias for ProjectConfig so project pages can pass
 // their config entry directly without any local re-declaration.
@@ -67,6 +157,11 @@ export function ProjectLayout({ meta, children }: { meta: ProjectMeta; children:
           </motion.div>
         </div>
       </section>
+
+      {/* ── One-Pager ─────────────────────────────────────────────────── */}
+      {/* Shows real images when onePager is configured in portfolio.config.ts,  */}
+      {/* or a styled placeholder until then.                                   */}
+      <OnePagerSection onePager={meta.onePager} accent={accent} />
 
       {/* ── MDX Content ──────────────────────────────────────────────── */}
       <div className="max-w-4xl mx-auto px-8 py-24 prose-port">

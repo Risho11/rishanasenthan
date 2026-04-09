@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import ReferencesContent from '../../content/references.mdx'
+import ReferencesContent from '../../site/references.mdx'
 
 export function References() {
   return (

@@ -1,22 +1,13 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
-import { useEffect, type ComponentType } from 'react'
+import { useEffect } from 'react'
 import { Layout } from './components/Layout'
 import { Home } from './pages/Home'
 import { Position } from './pages/Position'
-import { LotionPage } from './pages/projects/Lotion'
-import { BridgePage } from './pages/projects/Bridge'
-import { FilmPage } from './pages/projects/Film'
+import { ProjectPage } from './pages/projects/ProjectPage'
 import { CTMFs } from './pages/CTMFs'
 import { References } from './pages/References'
-import { enabledProjects } from './portfolio.config'
-
-// Map project id → page component.
-// When you add a new project, add one import above and one entry here.
-const pageComponents: Record<string, ComponentType> = {
-  lotion: LotionPage,
-  bridge: BridgePage,
-  film:   FilmPage,
-}
+import { Studio } from './pages/Studio'
+import { enabledProjects } from '../site/portfolio.config'
 
 // Scroll behaviour on route change:
 //   - If the URL has a hash → scroll to that element (after a brief render delay)
@@ -56,11 +47,12 @@ export default function App() {
           <Route path="/projects/ctmfs" element={<CTMFs />} />
           <Route path="/references" element={<References />} />
 
-          {/* Project routes — auto-generated from enabledProjects in portfolio.config.ts */}
-          {enabledProjects.map(p => {
-            const Page = pageComponents[p.id]
-            return Page ? <Route key={p.id} path={p.path} element={<Page />} /> : null
-          })}
+          {/* Project routes — auto-generated from enabledProjects in site/portfolio.config.ts */}
+          {enabledProjects.map(p => (
+            <Route key={p.id} path={p.path} element={<ProjectPage id={p.id} />} />
+          ))}
+
+          <Route path="/studio" element={<Studio />} />
         </Routes>
       </Layout>
     </BrowserRouter>

@@ -4,7 +4,7 @@ export default {
   content: [
     './index.html',
     './src/**/*.{ts,tsx}',
-    './content/**/*.mdx',
+    './site/**/*.{ts,tsx,mdx}',
   ],
   theme: {
     extend: {

@@ -1,0 +1,96 @@
+{/* ═══════════════════════════════════════════════════════════════════════════
+    LOTION DISPENSING SYSTEM — site/projects/lotion.mdx
+    ═══════════════════════════════════════════════════════════════════════════
+
+    EDITING THIS FILE
+    ─────────────────
+    1. ONE-PAGER  → site/portfolio.config.ts → lotion → onePager block
+    2. ANNOTATION → Sections below — write the design story
+    3. CTMF REFS  → <CTMFReference id="..." name="..." strand="..." />
+    4. FIGURES    → <EvidenceCard label="Figure N — Title" caption="...">
+                      <img src="/images/file.jpg" alt="..." className="w-full rounded" />
+                    </EvidenceCard>
+    5. POSITION   → <PositionReflection> ... </PositionReflection>
+    ═══════════════════════════════════════════════════════════════════════════ */}
+
+## Project Summary
+
+Our team was asked to redesign a lotion dispenser for users with limited hand and arm mobility. The design challenge extended beyond ergonomics: we needed to meet a genuine physical constraint — users with cerebral palsy have a measurable upper limit on the force they can reliably exert, and an involuntary activation threshold that acts as a lower bound. Scoping the problem to that specific population gave us a rigorous, research-backed definition of what "accessible" actually meant, rather than relying on assumption.
+
+The result was a funnel-shaped actuator design that matched the force range supported by research, reduced the precision required for activation, and improved consistency across trials. The project demonstrated that designing for a constrained minority — a principle sometimes called the curb-cut effect — produces solutions more universally functional.
+
+---
+
+## Process Annotation
+
+### Framing the Opportunity
+
+The early process of framing revealed something important: without a shared perspective, our team's ideas scattered. Each of us had a different intuitive definition of what we were solving for.
+
+Getting every team member to write down and share their definition of "convenience" was a turning point. It surfaced our different assumptions and, through discussion, helped us land on a shared framing — one that was directly actionable. Scoping through the lens of cerebral palsy then helped us set our focus on physical effort rather than aesthetics or aesthetics-adjacent concerns, grounding ideation in something testable.
+
+<CTMFReference id="perspective-taking-scoping" name="Perspective Taking & Scoping" strand="Frame" />
+
+From that perspective, our goals fell into four categories: Functionality, Reliability, Accessibility, and Mobility. During the research phase, we found data on cerebral palsy that tied directly to both ends of a force testing range — dispensing should not require too much effort, but the actuator should not be pressed involuntarily either. This transformed a fuzzy constraint ("it should be easy to use") into a quantified design requirement.
+
+<CTMFReference id="requirements" name="Requirements" strand="Frame" />
+
+<EvidenceCard label="Figure 1 — [Framing artefact]" caption="[Caption: e.g. convenience definitions from each team member, or the force-range research that scoped the design to cerebral palsy]">
+  {/* <img src="/images/lotion-framing.jpg" alt="Framing artefact" className="w-full rounded" /> */}
+  <div className="w-full h-48 bg-surface border border-edge rounded flex items-center justify-center">
+    <p className="font-body text-sm text-muted">[Framing artefact — convenience definitions, research notes, or scoping diagram]</p>
+  </div>
+</EvidenceCard>
+
+### Generating Options
+
+With scope established, ideation became significantly more constrained — in a good way. We used SCAMPER alongside a rotative team design iteration exercise, where each person's idea was passed around the group and built upon. The fast-paced format, with little need for perfection, let creativity flow before judgment set in.
+
+<CTMFReference id="scamper" name="SCAMPER" strand="Diverge" />
+
+The output was a wide range of concepts that we then grouped by similarity. Four distinct prototype directions emerged, each testable against the force requirements we had established earlier.
+
+<EvidenceCard label="Figure 2 — [Ideation artefact]" caption="[Caption: e.g. SCAMPER output or sketches from the rotative iteration exercise]">
+  {/* <img src="/images/lotion-ideation.jpg" alt="Ideation sketches" className="w-full rounded" /> */}
+  <div className="w-full h-48 bg-surface border border-edge rounded flex items-center justify-center">
+    <p className="font-body text-sm text-muted">[Ideation sketches, SCAMPER board, or prototype thumbnails]</p>
+  </div>
+</EvidenceCard>
+
+### Comparing and Deciding
+
+The convergence process had two stages. First, before any formal testing, the team participated in adversarial pairwise comparison — each person argued *against* their own prototype in every possible head-to-head matchup. The wall-mounted concept lost every debate, and was eliminated. More significantly: a force-related argument I devised against my own design — an objection I had genuinely never considered before the activity — became the deciding factor in its elimination. That was the moment I realized how powerful it is to be forced to find your own idea's weaknesses.
+
+<CTMFReference id="pairwise-comparison" name="Adversarial Pairwise Comparison" strand="Converge" />
+
+The key points from the debate became the four major requirements for proxy testing — force consistency, margin for error, activation threshold, and reliability across trials. After testing, results were entered into a measurement matrix and Pugh chart, consolidating numerical evidence into a defensible convergence decision.
+
+<CTMFReference id="measurement-matrix" name="Measurement Matrix & Pugh Chart" strand="Converge" />
+
+<EvidenceCard label="Figure 3 — [Comparison or measurement matrix]" caption="[Caption: e.g. the pairwise debate notes, or the measurement matrix after proxy testing]">
+  {/* <img src="/images/lotion-matrix.jpg" alt="Measurement matrix" className="w-full rounded" /> */}
+  <div className="w-full h-48 bg-surface border border-edge rounded flex items-center justify-center">
+    <p className="font-body text-sm text-muted">[Measurement matrix, Pugh chart, or proxy test data summary]</p>
+  </div>
+</EvidenceCard>
+
+### The Final Design
+
+The funnel-shaped actuator emerged as the design that best satisfied the force requirements within the cerebral palsy scope. By reducing the precision required for activation and distributing the applied force more evenly, it addressed both the upper and lower force limits established in research. The scoping decision — designing specifically for cerebral palsy — also meant the solution was more universally functional for a wider range of users, not less.
+
+<EvidenceCard label="Figure 4 — [Final design]" caption="[Caption: the final dispenser design and what makes it work for the target user]">
+  {/* <img src="/images/lotion-final.jpg" alt="Final design prototype" className="w-full rounded" /> */}
+  <div className="w-full h-48 bg-surface border border-edge rounded flex items-center justify-center">
+    <p className="font-body text-sm text-muted">[Final prototype photo, CAD render, or annotated sketch]</p>
+  </div>
+</EvidenceCard>
+
+---
+
+<PositionReflection>
+This project was my first foray into engineering techniques shaping creativity — where structure didn't constrain what I made but defined what it meant.
+
+The diverging process was where passion entered most visibly. The act of personally interviewing someone with cerebral palsy was one of the most valuable pieces of evidence the project produced, because it made the stakeholder real and specific in a way that secondary research alone could not. I had previously used research only to support conclusions I already held. Here, research actively changed what we were even solving for.
+
+The measurement matrix was where structure took over — and it worked. Having actual numbers made the convergence conversation move from "I think" to "the data shows." That shift — from preference to evidence — is now a core part of how I approach any design decision. My position in January is built on that experience: research as connection between stakeholders and designers, and structure as the thing that makes passion legible to the process.
+</PositionReflection>

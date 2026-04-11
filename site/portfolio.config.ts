@@ -4,16 +4,16 @@
 // ┌─────────────────────────────────────────────────────────────────────┐
 // │  QUICK REFERENCE — what to edit for common tasks                    │
 // │                                                                     │
-// │  Project titles, descriptions, order  → PROJECTS section           │
+// │  Project titles, descriptions, order  → PROJECTS section            │
 // │  Disable / hide a project             → set enabled: false          │
 // │  Add a new project                    → see template at bottom      │
-// │  Toggle CTMF hyperlinks on/off        → FEATURE FLAGS (line ~20)   │
-// │  Home page tagline, position teaser   → SITE TEXT section          │
-// │  Nav height, carousel card size       → LAYOUT section             │
-// │  Strand colours                       → site/strands.ts            │
-// │  CTMF card content                    → site/ctmfs.ts              │
-// │  CTMF project assignments             → site/ctmf-assignments.ts   │
-// │  Project prose (sections, figures)    → site/projects/<id>.mdx     │
+// │  Toggle CTMF hyperlinks on/off        → FEATURE FLAGS (line ~20)    │
+// │  Home page tagline, position teaser   → SITE TEXT section           │
+// │  Nav height, carousel card size       → LAYOUT section              │
+// │  Strand colours                       → site/strands.ts             │
+// │  CTMF card content                    → site/ctmfs.ts               │
+// │  CTMF project assignments             → site/ctmf-assignments.ts    │
+// │  Project prose (sections, figures)    → site/projects/<id>.mdx      │
 // └─────────────────────────────────────────────────────────────────────┘
 //
 // For the full editing guide, see site/GUIDE.md.
@@ -102,9 +102,9 @@ export const projects: ProjectConfig[] = [
     path:        '/projects/lotion',
     title:       'Lotion Dispensing System',
     subtitle:    'Praxis I · Accessibility',
-    description: 'A cerebral palsy-scoped redesign of a lotion dispenser — where physical accessibility constraints unlocked a better solution for everyone.',
+    description: 'A cerebral palsy-scoped redesign of a lotion dispenser, enhancing consistency and convenience.',
     accentColor: 'passion',
-    oneLiner:    '[One sentence: what was designed, for whom, and what makes it non-trivial. Edit in site/portfolio.config.ts]',
+    oneLiner:    'A funnel-shaped actuator redesign for users with cerebral palsy — where a measurable force range replaced vague accessibility goals and made every design decision rigorous.',
     ctmfIds: [
       { id: 'perspective-taking-scoping', name: 'Perspective Taking & Scoping' },
       { id: 'requirements',               name: 'Requirements' },
@@ -113,12 +113,12 @@ export const projects: ProjectConfig[] = [
       { id: 'measurement-matrix',         name: 'Measurement Matrix & Pugh Chart' },
     ],
     // ── One-pager (uncomment + fill in paths when images are ready) ─────────
-    // onePager: {
-    //   front: '/images/lotion-onepager-front.jpg',
-    //   back:  '/images/lotion-onepager-back.jpg',
-    //   altFront: 'Lotion Dispensing System one-pager, front side',
-    //   altBack:  'Lotion Dispensing System one-pager, back side',
-    // },
+    onePager: {
+      front: '/images/p1_front.jpg',
+      back:  '/images/p1_back.jpg',
+      altFront: 'Lotion Dispensing System one-pager, front side',
+      altBack:  'Lotion Dispensing System one-pager, back side',
+    },
   },
 
   {
@@ -127,14 +127,13 @@ export const projects: ProjectConfig[] = [
     path:        '/projects/bridge',
     title:       'CIV102 Bridge Design',
     subtitle:    'CIV102 · Structural Engineering',
-    description: 'Fast-paced design of a matboard bridge maximising load capacity while minimising material — driven by code and systematic iteration.',
+    description: 'Fast-paced design of a matboard bridge maximising load capacity while minimising material.',
     accentColor: 'cyan',
-    oneLiner:    '[One sentence about the bridge — what the structural challenge was and what your team built. Edit in site/portfolio.config.ts]',
+    oneLiner:    'A matboard bridge built to balance seven simultaneous failure conditions — where iteration was code-driven and strength came from geometry, not volume.',
     ctmfIds: [
       { id: 'requirements',      name: 'Requirements' },
       { id: 'triz',              name: 'TRIZ' },
       { id: 'reference-design',  name: 'Reference Design' },
-      { id: 'testing-protocol',  name: 'Testing Protocol' },
     ],
     // ── One-pager (uncomment + fill in paths when images are ready) ─────────
     // onePager: {
@@ -153,20 +152,19 @@ export const projects: ProjectConfig[] = [
     subtitle:    'Praxis II · Accessibility',
     description: 'A GoPro support system giving Jonathan independent, intuitive camera control — where simplicity and clarity were the design.',
     accentColor: 'purple',
-    oneLiner:    '[One sentence: the stakeholder, the opportunity, and the final solution. Edit in site/portfolio.config.ts]',
+    oneLiner:    'A GoPro support system designed for Jonathan, a filmmaker with physical disabilities — built around intuitive creative control, minimal mechanical complexity, and the ability to film the way he envisions.',
     ctmfIds: [
       { id: 'freewriting',           name: 'Freewriting' },
       { id: 'challenge-assumptions', name: 'Challenging Assumptions' },
       { id: 'morph-chart',           name: 'Morph Chart' },
-      { id: 'externalization',       name: 'Externalization' },
     ],
-    // ── One-pager (uncomment + fill in paths when images are ready) ─────────
-    // onePager: {
-    //   front: '/images/film-onepager-front.jpg',
-    //   back:  '/images/film-onepager-back.jpg',
-    //   altFront: 'Filmography Enabler one-pager, front side',
-    //   altBack:  'Filmography Enabler one-pager, back side',
-    // },
+    //── One-pager (uncomment + fill in paths when images are ready) ─────────
+    onePager: {
+      front: '/images/p2_front.jpg',
+      back:  '/images/p2_back.jpg',
+      altFront: 'Filmography Enabler one-pager, front side',
+      altBack:  'Filmography Enabler one-pager, back side',
+    },
   },
 
   // ── Template for a new project ──────────────────────────────────────────
@@ -203,11 +201,11 @@ export const layout = {
   navHeight: 64,
   carousel: {
     /** Minimum card height in px */
-    cardMinHeight:       520,
+    cardMinHeight:       580,
     /** Preferred card height (CSS value) */
-    cardPreferredHeight: '80vh',
+    cardPreferredHeight: '86vh',
     /** Maximum card height in px */
-    cardMaxHeight:       800,
+    cardMaxHeight:       900,
     /** Left/right padding of the carousel section */
     sidePadding:         '10vw',
     /** Top/bottom padding of the carousel section */

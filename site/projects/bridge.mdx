@@ -22,7 +22,7 @@
 
 ## Project Summary
 
-The CIV102 bridge project asked our team to design a matboard bridge capable of withstanding the maximum possible load. The constraints were strict: a fixed material budget, a defined span, and a set of load conditions the bridge had to resist without failing. The challenge wasn't just structural — it was an optimization problem with seven simultaneous failure modes that had to be balanced against each other.
+The CIV102 bridge project asked our team to design a matboard bridge capable of withstanding the maximum possible load. The constraints were strict, with a fixed material budget, a defined span, and a set of load conditions the bridge had to resist without failing. 
 
 Our team's bridge consists of a top deck, two webs with glue tabs on either side of the cross section, and a bottom flange arrangement informed by both reference designs and systematic iteration. The bridge succeeded in distributing load efficiently while remaining within the material budget, through a process that involved code-based analysis, structured design iteration, and explicit tradeoff navigation.
 
@@ -34,60 +34,80 @@ Our team's bridge consists of a top deck, two webs with glue tabs on either side
 
 The underlying goal of the design and testing portion of the process involved was to balance seven failure loading conditions: flexural compression, flexural tension, shear force, glue shear force, and four plate buckling cases. The initial goal our team set was to make all seven failure modes trigger at the same applied load, i.e. to get the maximum applied load for those seven failure mode are as even as possible.
 
-To support analysis, I wrote a program that narrowed the evaluation space to the point of maximum bending moment on the bending moment diagram, with the option to customize start and end wheel positions. Doing this up front made every subsequent iteration faster by only focusing analysis on that pinpoint.
+To support analysis, I wrote a program that narrowed the evaluation space to the point of maximum bending moment on the bending moment diagram, with the option to customize start and end wheel positions, as well as the number of BMD diagrams to overlay on the resulting display (1). Doing this up front made every subsequent iteration faster by only focusing analysis on that pinpoint.
 
-<EvidenceCard label="Figure 1 — [BMD or structural analysis diagram]" caption="[Caption: the bending moment diagram showing the critical load point, or the Excel testing interface]">
-  {/* <img src="/images/bridge-bmd.jpg" alt="Bending moment diagram" className="w-full rounded" /> */}
-  <div className="w-full h-48 bg-surface border border-edge rounded flex items-center justify-center">
-    <p className="font-body text-sm text-muted">[BMD diagram, cross-section analysis, or Excel testing interface]</p>
-  </div>
-</EvidenceCard>
+### Design Iterations and Parameter Changes
 
-### Design Iteration and TRIZ
+The testing program used an Excel file format to allow different cross-sectional designs to be evaluated without rewriting code for each iteration.
 
-The testing program used an Excel file format to allow different cross-sectional designs to be evaluated without rewriting code for each iteration. Extra work was required to make sure the table format and subsequent testing code could work for any rectangular-based cross section, but it aligns directly with my values in efficiency and greatly streamlined the process. The goal was to minimize redundant work: once the analysis logic was written, changing the design should require only changing the input parameters.
+<SideNote aspect="structure">
+  The decision to put in the extra effort to come up with a universal format greatly streamlined the process, minimized redundant work, and shaped my current view on efficiency. Once the analysis logic was written, changing the design should require only changing the input parameters.
+</SideNote>
 
-<CTMFReference id="testing-protocol" name="Testing Protocol" strand="Represent" />
+<EvidenceRow>
+  <EvidenceCard label="Figure 1" caption="MATLAB overlay of a chosen number of BMDs at several wheel positions.">
+    <img src={`${import.meta.env.BASE_URL}images/bmd.jpeg`} alt="..." className="w-full rounded" />
+  </EvidenceCard>
+  <EvidenceCard label="Figure 2" caption="Three-column table format for various cross-sectional iterations, modified and imported into the MATLAB testing software.">
+    <img src={`${import.meta.env.BASE_URL}images/excel_format.jpeg`} alt="..." className="w-full rounded" />
+  </EvidenceCard>
+</EvidenceRow>
 
-The main iteration cycle involved navigating connected relationships between the seven failure mode parameters, which helped me better understand the conditions that influence each variable. For example, increasing flange width (b) improved one failure mode (P1) while worsening another (P6) — they have an inverse relationship. P5 and P6 are coupled at the same thickness. 
+The first design was the strongest we tested — a full two-layer deck at constant depth, dimensions optimized until compression governed at a minimum factor of safety near 3 across all seven failure modes. It had one fatal flaw: it needed more matboard than we were given, before even accounting for diaphragms. The priority shifted from maximizing strength to staying within material budget.
+
+A varying-depth design followed: a double-layer mid-section where moment is highest, single-layer at the ends. Efficient in theory — until it wasn't. The height difference split the bridge into three pieces held together only by vertical glue joints. In VQ/Ib, a thin vertical bond drives b down and stress up, producing a failure the testing software cannot flag. Any future design would need matboard backing every vertical splice.
+
+The trapezoidal-depth approach distributed splice locations and added supporting strips beneath each one. Reviewing footage of a nearly identical bridge under load — collapsing cleanly at the glued sections, matboard barely harmed [1] — made the pattern clear: a full-section splice concentrated at one length is a structural liability regardless of the backing beneath it. Splices would need to be offset.
 
 <CTMFReference id="triz" name="TRIZ" strand="Converge" />
 
-Although not explicitly used, the concept of considering connected values and condradicting structures was a major part of the preliminary iteration and testing process, strengthening understanding of the context and prioritize parameters to change. Figure 2 highlights notes on various 'trials' in which a specific aspect of the cross-section was changed.
+Each of these constraints surfaced an inverse relationship between parameters — the same pattern that makes TRIZ relevant here. Saving material weakened splice geometry, strengthening splices concentrated failure points, and distributing failure points made the construction process more difficult. Every parameter change created a new tradeoff to navigate.
 
-<EvidenceCard label="Figure 2 — [Design iteration comparison]" caption="[Caption: Design 0 vs Design 1, showing key changes to cross-section geometry]">
-  {/* <img src="/images/bridge-iterations.jpg" alt="Bridge design iterations" className="w-full rounded" /> */}
-  <div className="w-full h-48 bg-surface border border-edge rounded flex items-center justify-center">
-    <p className="font-body text-sm text-muted">[Cross-sectional iteration comparison or parameter analysis table]</p>
-  </div>
+Another aspect in which the concept of contradictions in parameters showed up in the iteration and testing process was through the various trials made to truly understand the seven failure modes and how they correlate with each other and to various cross-section properties.
+
+A trapezoidal cross-section raised ȳ to shift area toward the top and reduce compression stress, but it was not feasible to test in code or to construct. Angled webs are difficult to place symmetrically, and any asymmetry introduces three-dimensional shear stresses outside the scope of our analysis. 
+
+<EvidenceCard label="Figure 3" caption="Initial 'trials' varying one cross-sectional parameter at a time to map how each of the seven failure modes responds.">
+  <img src={`${import.meta.env.BASE_URL}images/bridge-trials.jpeg`} alt="Bridge design iterations" className="w-full rounded" />
+</EvidenceCard>
+
+<EvidenceCard label="Figure 4" caption="Sketches tracing the chain of design parameter changes across all iterations — each failure mode revealing the constraint that shaped the next design.">
+  <img src={`${import.meta.env.BASE_URL}images/bridge_desighdecisions.jpeg`} alt="Design decisions across iterations" className="w-full rounded" />
 </EvidenceCard>
 
 ### Reference Design and Final Concept
 
-After iterating on the initial rectangular cross-section and optimizing variables for that design, we found that the Design 1 layout used more material than we were given, with two full layers and no . This directed a goal 'parameter change' of minimization of material use on top of simply strength. 
-
-A trapezoidal length cross-section was considered during divergence but ruled out — it wasn't feasible to test with our current code setup, and the construction risks (asymmetry, tilting) were hard to predict.
-
-Taking inspiration from the traditional pi-girder cross-sectional layout, we converged on two candidate iterations. The final design was the more material-efficient of the two — achieving strength gains through geometry rather than volume.
+All four constraints — material budget, backed splices, offset joints, rectangular cross-section — pointed to the same design space. The pi-girder achieves compressive strength through geometry rather than volume, fitting the material constraints without sacrificing much strength.
 
 <CTMFReference id="reference-design" name="Reference Design" strand="Frame" />
 
-<EvidenceCard label="Figure 3 — [Final bridge design]" caption="[Caption: the final cross-section and/or the completed bridge under load]">
-  {/* <img src="/images/bridge-final.jpg" alt="Final bridge design" className="w-full rounded" /> */}
-  <div className="w-full h-48 bg-surface border border-edge rounded flex items-center justify-center">
-    <p className="font-body text-sm text-muted">[Final bridge photo, cross-section diagram, or load test result]</p>
-  </div>
+A 600 mm matboard strip placed over the centre top deck splice acts simultaneously as glue backing and a second deck layer at the point of maximum moment. Web splices are staggered in thirds rather than aligned, scattering weak points the way brickwork distributes load. The remaining material allowed a third deck layer at the supports for added stability during testing.
+
+<EvidenceRow>
+  <EvidenceCard label="Figure 5" caption="The offset splice strategy — web joints staggered in thirds and the central matboard strip acting as both splice support and second deck layer at mid-span.">
+    <img src={`${import.meta.env.BASE_URL}images/offsetsplice_sketch.jpeg`} alt="Offset splice sketch" className="w-full rounded" />
+  </EvidenceCard>
+  <EvidenceCard label="Figure 6" caption="The final two pi-girder iterations compared — the addition of lower glue tabs and extended flanges brought the failure load close to the strongest design while using significantly less material.">
+    <img src={`${import.meta.env.BASE_URL}images/d5_vs_d6_sketch.jpeg`} alt="Design 5 vs Design 6" className="w-full rounded" />
+  </EvidenceCard>
+</EvidenceRow>
+
+<EvidenceCard label="Figure 7 — Final Bridge Cross-Section" caption="The completed pi-girder bridge during construction, showing the staggered web splices and central matboard strip that resolved the material and glue failure constraints simultaneously.">
+  {<img src="/images/bridge-splice-construction.jpeg" alt="Final bridge design" className="w-full rounded" />}
 </EvidenceCard>
+
+<SideNote aspect="passion">
+  Though the results from the final code worked on paper, the process of building it revealed the gap between theory and reality, which is often messier and much harder to plan. The construction process proved to be the weak point of our design process, which taught me to stay flexible in my planning and remember that situations do not always unfold the way we expect them to.
+</SideNote>
 
 ---
 
 <PositionReflection>
 I've found that values gained from the Praxis I project and how it shaped my position showed up frequently in this process.
 
-The decision to write a generalized testing program rather than a one-off analysis came from a conviction that redundant work is bad design. After realizing that starting with a clear context and framework streamlines the design process in the Praxis I project, I found that mentality showing up in many of my subsequent projects. If I had to rewrite code for every cross-section, I would have iterated less and understood less. Building the system well at the start was a structural decision that paid off throughout the project.
+The decision to write a generalized testing program came from my emerging focus on efficiency in engineering design – starting with a clear context and framework streamlines the design process in the Praxis I project had an impact that rippled into every subsequent project. If I had to rewrite code for every cross-section, I would have iterated less and understood less. Building the system well at the start was a structural decision that paid off throughout the project. This project taught me the importance of my own perspective and priorities as an engineering designer and the various ways in which my position comes through in a variety of situations.
 
-This project taught me the importance of my own perspective and priorities as an engineering designer and the various ways in which my position comes through in a variety of situations. The design position I now articulate explicitly was already operating implicitly here.
-Understanding the context fully before making design decisions. Setting clear numeric goals before starting. Minimizing redundant work by building flexible systems. 
+I believe this project, especially in the effort and time I placed into understanding failure mechanisms from hands-on work, plays into the passion aspect of my position – I see myself as a life-long learner, and the drive I have to develop a deeper understanding about engineering concepts and the world profoundly shapes my design process.
 
-What would change if I approached this project again with my current design vocabulary? I would have named the contradictions earlier, and I would have documented the reasoning behind each iteration more carefully. The process was rigorous, but much of it existed only in my head. That is the gap that explicit structure — and Represent-strand practices — are designed to close.
+My experience working on this project taught me the value of balance between flexibility and planning, and to expect the unexpected when it comes to real-world scenarios. I learned not to get too attached to the idea of the design to the point of denying the objective facts, and to take joy in the process and in learning more about myself and my team. Learning to be more flexible in team settings, I found myself able to deal with and adapt to sudden changes in the plan.
 </PositionReflection>

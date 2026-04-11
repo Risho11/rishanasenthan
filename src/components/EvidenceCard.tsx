@@ -23,3 +23,27 @@ export function EvidenceCard({ label, caption, children }: EvidenceCardProps) {
     </figure>
   )
 }
+
+// ── Side-by-side wrapper ──────────────────────────────────────────────────────
+// Usage in MDX:
+//
+//   <EvidenceRow>
+//     <EvidenceCard label="Figure 1" caption="...">
+//       <img src={...} className="w-full rounded" />
+//     </EvidenceCard>
+//     <EvidenceCard label="Figure 2" caption="...">
+//       <img src={...} className="w-full rounded" />
+//     </EvidenceCard>
+//   </EvidenceRow>
+
+interface EvidenceRowProps {
+  children: ReactNode
+}
+
+export function EvidenceRow({ children }: EvidenceRowProps) {
+  return (
+    <div className="not-prose my-12 grid grid-cols-2 gap-4">
+      {children}
+    </div>
+  )
+}

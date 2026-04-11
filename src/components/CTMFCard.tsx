@@ -63,21 +63,21 @@ export function CTMFCard({
           <p className="font-body text-[11px] uppercase tracking-[0.15em] text-muted mb-1.5">
             What it is
           </p>
-          <p className="font-body text-sm text-muted leading-relaxed">{explanation}</p>
+          <p className="font-body text-sm text-muted leading-relaxed whitespace-pre-wrap">{explanation}</p>
         </div>
 
         <div>
           <p className="font-body text-[11px] uppercase tracking-[0.15em] text-muted mb-1.5">
-            Evidence of use
+            Experience
           </p>
-          <p className="font-body text-sm text-muted leading-relaxed">{evidence}</p>
+          <p className="font-body text-sm text-muted leading-relaxed whitespace-pre-wrap">{evidence}</p>
         </div>
 
         <div>
           <p className="font-body text-[11px] uppercase tracking-[0.15em] text-muted mb-1.5">
             Assessment
           </p>
-          <p className="font-body text-sm text-muted leading-relaxed">{assessment}</p>
+          <p className="font-body text-sm text-muted leading-relaxed whitespace-pre-wrap">{assessment}</p>
         </div>
 
         {bestUsedWhen && (
@@ -85,7 +85,7 @@ export function CTMFCard({
             <p className="font-body text-[11px] uppercase tracking-[0.15em] text-muted mb-1.5">
               Best used when
             </p>
-            <p className="font-body text-sm text-muted leading-relaxed">{bestUsedWhen}</p>
+            <p className="font-body text-sm text-muted leading-relaxed whitespace-pre-wrap">{bestUsedWhen}</p>
           </div>
         )}
       </div>

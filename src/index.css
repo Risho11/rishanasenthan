@@ -230,6 +230,60 @@ body {
 .ctmf-border-represent { border-left: 2px solid var(--clr-amber);   }
 
 /* ═══════════════════════════════════════════════════════════════
+   SIDENOTE — margin notes for project pages
+   Passion → left margin   Structure → right margin
+   ═══════════════════════════════════════════════════════════════ */
+.sidenote-anchor {
+  position: relative;
+  height: auto;
+  width: 100%;
+  overflow: visible;
+}
+
+.sidenote-card {
+  position: relative;
+  width: 100%;
+  margin: 1.5rem 0;
+  border-radius: 12px;
+  padding: 16px;
+  overflow: visible;
+}
+
+/* ≥ 1440px: both margins available — cards fill edge-to-edge
+ *
+ * Content column: max-w-4xl (896px) + px-8 (32px each side) → 832px inner width
+ * Anchor div width = 832px. Prose content edge is at (50vw ± 416px).
+ * Available margin per side = 50vw - 416px.
+ * card_width = available - gap(2rem) - edge_margin(24px) = 50vw - 472px
+ * This gives exactly 24px from the page edge at every viewport width.
+ */
+@media (min-width: 1440px) {
+  .sidenote-anchor {
+    height: 0;
+  }
+
+  /* Passion → left margin */
+  .sidenote-passion .sidenote-card {
+    position: absolute;
+    right: calc(100% + 4rem);   /* gap from prose content left edge */
+    width: calc(50vw - 488px);
+    max-width: 380px;
+    top: -0.5rem;
+    margin: 0;
+  }
+
+  /* Structure → right margin */
+  .sidenote-structure .sidenote-card {
+    position: absolute;
+    left: calc(100% + 4rem);    /* gap from prose content right edge */
+    width: calc(50vw - 488px);
+    max-width: 380px;
+    top: -0.5rem;
+    margin: 0;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
    PROSE (MDX content inside project pages)
    ═══════════════════════════════════════════════════════════════ */
 .prose-port h2 {

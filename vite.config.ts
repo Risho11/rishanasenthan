@@ -5,7 +5,7 @@ import remarkGfm from 'remark-gfm'
 import rehypeSlug from 'rehype-slug'
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [
     // MDX must come before the React plugin
     {
@@ -26,5 +26,5 @@ export default defineConfig({
   // ── GitHub Pages deployment ──────────────────────────────
   // Deployed to https://risho11.github.io/rishanasenthan/
   // If you move to a custom domain or Vercel, change this to '/'.
-  base: '/rishanasenthan/',
-})
+  base: mode === 'production' ? '/rishanasenthan/' : '/',
+}))

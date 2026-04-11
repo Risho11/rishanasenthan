@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ctmfs, type Strand } from '../../site/ctmfs'
@@ -63,13 +64,22 @@ function ArrowBtn({ onClick, disabled, up, raw }: {
 
 // ── Card interior ─────────────────────────────────────────────────────────────
 function CTMFCard({ ctmf }: { ctmf: typeof ctmfs[0] }) {
-  const { id, name, strand, projects, explanation, assessment, bestUsedWhen, evidenceImages, projectPath } = ctmf
+  const { id, name, strand, projects, explanation, evidence, assessment, bestUsedWhen, evidenceImages, projectPath } = ctmf
   const m = STRAND_META[strand]
   const backLabel = projectPath ? (projectLabels[projectPath] ?? 'Project') : null
 
   // Evidence image carousel — resets to first image whenever this card is shown
   const [imgIdx, setImgIdx] = useState(0)
   useEffect(() => { setImgIdx(0) }, [id])
+
+  // Lightbox
+  const [lightbox, setLightbox] = useState(false)
+  useEffect(() => {
+    if (!lightbox) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setLightbox(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [lightbox])
 
   const imgs     = evidenceImages ?? []
   const hasMulti = imgs.length > 1
@@ -81,22 +91,38 @@ function CTMFCard({ ctmf }: { ctmf: typeof ctmfs[0] }) {
       {/* ── LEFT: image ─────────────────────────────────────────── */}
       <div
         className="flex-shrink-0 flex flex-col gap-3"
-        style={{ flex: '0 0 29%', padding: '1.5rem', borderRight: `1px solid ${m.raw}15` }}
+        style={{ flex: '0 0 40%', padding: '2rem', borderRight: `1px solid ${m.raw}15` }}
       >
-        {/* Image box — flex-1 but capped so it doesn't balloon on tall windows */}
+        {/* Image box — fills remaining column height; click to expand */}
         <div
-          className="rounded-lg overflow-hidden relative"
-          style={{ flex: 1, maxHeight: '280px', border: `1px solid ${m.raw}20` }}
+          className="rounded-lg overflow-hidden relative group"
+          style={{ flex: 1, minHeight: 0, border: `1px solid ${m.raw}20`, cursor: imgs.length > 0 ? 'zoom-in' : 'default' }}
+          onClick={() => imgs.length > 0 && setLightbox(true)}
         >
           {imgs.length > 0 ? (
             <>
               <img
                 key={curImg.src}
-                src={curImg.src}
+                src={import.meta.env.BASE_URL + curImg.src.replace(/^\//, '')}
                 alt={curImg.caption}
                 className="absolute inset-0 w-full h-full object-cover"
                 style={{ transition: 'opacity 0.2s ease' }}
               />
+
+              {/* Hover expand hint */}
+              <div
+                className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none"
+                style={{ background: 'rgba(0,0,0,0.10)' }}
+              >
+                <div style={{
+                  width: 34, height: 34, borderRadius: 9999,
+                  background: 'rgba(10,8,26,0.75)',
+                  backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
+                  border: '1px solid rgba(255,255,255,0.22)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  color: 'white', fontSize: 15,
+                }}>⤢</div>
+              </div>
 
               {/* n/total counter — top-right, only when multiple images */}
               {hasMulti && (
@@ -123,7 +149,7 @@ function CTMFCard({ ctmf }: { ctmf: typeof ctmfs[0] }) {
               {hasMulti && (
                 <>
                   <button
-                    onClick={() => setImgIdx(i => Math.max(0, i - 1))}
+                    onClick={e => { e.stopPropagation(); setImgIdx(i => Math.max(0, i - 1)) }}
                     disabled={imgIdx === 0}
                     aria-label="Previous evidence image"
                     style={{
@@ -140,7 +166,7 @@ function CTMFCard({ ctmf }: { ctmf: typeof ctmfs[0] }) {
                     }}
                   >←</button>
                   <button
-                    onClick={() => setImgIdx(i => Math.min(imgs.length - 1, i + 1))}
+                    onClick={e => { e.stopPropagation(); setImgIdx(i => Math.min(imgs.length - 1, i + 1)) }}
                     disabled={imgIdx === imgs.length - 1}
                     aria-label="Next evidence image"
                     style={{
@@ -194,6 +220,62 @@ function CTMFCard({ ctmf }: { ctmf: typeof ctmfs[0] }) {
         )}
       </div>
 
+      {/* ── LIGHTBOX ────────────────────────────────────────────── */}
+      {curImg && createPortal(
+        <AnimatePresence>
+          {lightbox && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onClick={() => setLightbox(false)}
+              style={{
+                position: 'fixed', inset: 0, zIndex: 9999,
+                background: 'rgba(0,0,0,0.6)',
+                display: 'flex', flexDirection: 'column',
+                alignItems: 'center', justifyContent: 'center',
+                gap: '1.25rem', padding: '2rem',
+                cursor: 'zoom-out',
+              }}
+            >
+              {/* Close button */}
+              <button
+                onClick={e => { e.stopPropagation(); setLightbox(false) }}
+                style={{
+                  position: 'absolute', top: 16, right: 16,
+                  width: 36, height: 36, borderRadius: 9999,
+                  background: 'rgba(255,255,255,0.1)',
+                  border: '1px solid rgba(255,255,255,0.2)',
+                  color: 'white', fontSize: 20, cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                }}
+              >×</button>
+
+              {/* Full image */}
+              <img
+                src={import.meta.env.BASE_URL + curImg.src.replace(/^\//, '')}
+                alt={curImg.caption}
+                onClick={e => e.stopPropagation()}
+                style={{
+                  maxWidth: '94vw', maxHeight: '86vh',
+                  objectFit: 'contain', borderRadius: 8,
+                  cursor: 'default',
+                }}
+              />
+
+              {/* Caption */}
+              {curImg.caption && (
+                <p className="font-body" style={{ color: 'rgba(255,255,255,0.9)', fontSize: 15, fontWeight: 500, textAlign: 'center', maxWidth: '70ch' }}>
+                  {curImg.caption}
+                </p>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
+
       {/* ── RIGHT: text ─────────────────────────────────────────── */}
       <div className="flex-1 min-w-0 flex flex-col" style={{ padding: '1.75rem 2.25rem', overflow: 'hidden', gap: '1.5rem' }}>
 
@@ -217,27 +299,37 @@ function CTMFCard({ ctmf }: { ctmf: typeof ctmfs[0] }) {
         {/* Group 2: What it is | Best used when */}
         <div className="grid grid-cols-2 gap-6" style={{ flexShrink: 0 }}>
           <div>
-            <p className="font-body text-[11px] uppercase tracking-[0.2em] mb-2" style={{ color: m.color }}>
+            <p className="font-body text-[12px] uppercase tracking-[0.2em] mb-2" style={{ color: m.color }}>
               What it is
             </p>
-            <p className="font-body text-[13px] text-muted leading-[1.7]">{explanation}</p>
+            <p className="font-body text-[15px] text-muted leading-[1.7] whitespace-pre-wrap line-clamp-3">{explanation}</p>
           </div>
           {bestUsedWhen && (
             <div>
-              <p className="font-body text-[11px] uppercase tracking-[0.2em] mb-2" style={{ color: m.color }}>
+              <p className="font-body text-[12px] uppercase tracking-[0.2em] mb-2" style={{ color: m.color }}>
                 Best used when
               </p>
-              <p className="font-body text-[13px] text-muted leading-[1.7]">{bestUsedWhen}</p>
+              <p className="font-body text-[15px] text-muted leading-[1.7] whitespace-pre-wrap">{bestUsedWhen}</p>
             </div>
           )}
         </div>
 
-        {/* Group 3: Assessment — grows to fill remaining space, scrolls if text is long */}
+        {/* Group 3: Experience */}
+        {evidence && (
+          <div style={{ flexShrink: 0 }}>
+            <p className="font-body text-[12px] uppercase tracking-[0.2em] mb-2" style={{ color: m.color }}>
+              Experience
+            </p>
+            <p className="font-body text-[15px] text-muted leading-[1.7] whitespace-pre-wrap">{evidence}</p>
+          </div>
+        )}
+
+        {/* Group 4: Assessment — grows to fill remaining space, scrolls if text is long */}
         <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-          <p className="font-body text-[11px] uppercase tracking-[0.2em] mb-2" style={{ color: m.color, flexShrink: 0 }}>
+          <p className="font-body text-[12px] uppercase tracking-[0.2em] mb-2" style={{ color: m.color, flexShrink: 0 }}>
             Assessment
           </p>
-          <p className="font-body text-[13px] text-muted leading-[1.7]" style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingRight: '6px' }}>
+          <p className="font-body text-[15px] text-muted leading-[1.7] whitespace-pre-wrap" style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingRight: '6px' }}>
             {assessment}
           </p>
         </div>

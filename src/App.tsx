@@ -37,8 +37,7 @@ function ScrollToTop() {
 export default function App() {
   return (
     // basename must match vite.config.ts `base` so links work on GitHub Pages.
-    // Change to basename="/" if you move to a custom domain or Vercel.
-    <BrowserRouter basename="/rishanasenthan">
+    <BrowserRouter basename={import.meta.env.DEV ? '/' : '/rishanasenthan'}>
       <ScrollToTop />
       <Layout>
         <Routes>

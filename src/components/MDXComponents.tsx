@@ -1,13 +1,16 @@
 import type { ReactNode } from 'react'
 import { CTMFReference } from './CTMFReference'
-import { EvidenceCard } from './EvidenceCard'
+import { EvidenceCard, EvidenceRow } from './EvidenceCard'
 import { PositionReflection } from './PositionReflection'
+import { SideNote } from './SideNote'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const mdxComponents: Record<string, any> = {
   CTMFReference,
   EvidenceCard,
+  EvidenceRow,
   PositionReflection,
+  SideNote,
 
   h2: ({ children }: { children: ReactNode }) => (
     <h2 className="font-display font-bold text-primary mt-16 mb-5 leading-tight"

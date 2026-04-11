@@ -65,8 +65,8 @@ const ASSIGNMENTS: Record<string, { primary: ProjectKey; all: ProjectKey[] }> = 
   'morph-chart':         { primary: 'film',   all: ['film'] },
 
   // ── Represent ──────────────────────────────────────────────────────────────
-  'externalization':  { primary: 'film',   all: ['film'] },
-  'testing-protocol': { primary: 'bridge', all: ['bridge'] },
+  'proxy-testing':  { primary: 'film',   all: ['film'] },
+  'sketching':  { primary: 'bridge',   all: ['lotion', 'bridge', 'film'] },
 
 }
 

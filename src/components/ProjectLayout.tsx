@@ -164,7 +164,7 @@ export function ProjectLayout({ meta, children }: { meta: ProjectMeta; children:
       <OnePagerSection onePager={meta.onePager} accent={accent} />
 
       {/* ── MDX Content ──────────────────────────────────────────────── */}
-      <div className="max-w-4xl mx-auto px-8 py-24 prose-port">
+      <div className="relative max-w-4xl mx-auto px-8 py-24 prose-port overflow-visible">
         {children}
       </div>
 

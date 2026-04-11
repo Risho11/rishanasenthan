@@ -63,8 +63,7 @@ in the relevant section of [`site/projects/film.mdx`](projects/film.mdx).
 
 | CTMF | Primary project | All projects | MDX location |
 |------|-----------------|--------------|--------------|
-| `externalization` — Externalization | Film | Film | [film.mdx](projects/film.mdx) |
-| `testing-protocol` — Testing Protocol | Bridge | Bridge | [bridge.mdx](projects/bridge.mdx) |
+
 
 ---
 

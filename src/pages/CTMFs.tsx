@@ -16,8 +16,9 @@ import { STRAND_META } from '../../site/strands'
 // Card navigation = ↑ / ↓ arrow buttons and keyboard arrows only.
 // ─────────────────────────────────────────────────────────────────────────────
 
-type Filter = Strand
-const filters: Filter[] = ['Frame', 'Diverge', 'Converge', 'Represent']
+type Filter = Strand | 'All'
+const strandFilters: Strand[] = ['Frame', 'Diverge', 'Converge', 'Represent']
+const filters: Filter[] = ['All', ...strandFilters]
 
 const projectLabels: Record<string, string> = {
   '/projects/lotion': 'Lotion Dispensing',
@@ -31,6 +32,43 @@ const slideVariants = {
   exit:   (dir: number) => ({ y: dir > 0 ? '-100%' : '100%', opacity: 0 }),
 }
 
+// ── Strand helpers ────────────────────────────────────────────────────────────
+
+function getStrands(strand: Strand | Strand[]): Strand[] {
+  return Array.isArray(strand) ? strand : [strand]
+}
+
+function getPrimaryStrand(strand: Strand | Strand[]): Strand {
+  return Array.isArray(strand) ? strand[0] : strand
+}
+
+/** Smooth gradient with colors evenly distributed from 0% to 100%.
+ *  No flat zones — the blend stretches continuously across the full width. */
+function makeEvenGradient(raws: string[], angle = 135): string {
+  const n = raws.length
+  if (n === 1) return raws[0]
+  const stops = raws.map((r, i) => `${r} ${Math.round((i / (n - 1)) * 100)}%`)
+  return `linear-gradient(${angle}deg, ${stops.join(', ')})`
+}
+
+/** Returns a style object for strand-colored text.
+ *  Single strand → solid color. Multi strand → gradient text.
+ *  width:fit-content is critical: block elements (p, div) otherwise stretch to
+ *  full container width so the gradient spans 400px+ but the 60px of text only
+ *  sees the leftmost colour. fit-content collapses the box to text width so both
+ *  colours are always visible regardless of how short the label is. */
+function strandTextStyle(strands: Strand[]): React.CSSProperties {
+  if (strands.length === 1) return { color: STRAND_META[strands[0]].color }
+  const raws = strands.map(s => STRAND_META[s].raw)
+  return {
+    background: makeEvenGradient(raws, 90),
+    WebkitBackgroundClip: 'text',
+    WebkitTextFillColor: 'transparent',
+    backgroundClip: 'text',
+    width: 'fit-content',
+  }
+}
+
 // ── Arrow button ──────────────────────────────────────────────────────────────
 function ArrowBtn({ onClick, disabled, up, raw }: {
   onClick: () => void; disabled: boolean; up: boolean; raw: string
@@ -42,12 +80,12 @@ function ArrowBtn({ onClick, disabled, up, raw }: {
       aria-label={up ? 'Previous CTMF' : 'Next CTMF'}
       className="flex items-center justify-center select-none transition-all duration-150 active:scale-90"
       style={{
-        width: 46, height: 46, borderRadius: 12,
+        width: 100, height: 150, borderRadius: 100,
         background: 'rgba(10,8,26,0.82)',
         backdropFilter: 'blur(14px)',
         WebkitBackdropFilter: 'blur(14px)',
-        border: `1.5px solid ${disabled ? 'rgba(255,255,255,0.06)' : raw + '60'}`,
-        boxShadow: disabled ? 'none' : `0 0 14px ${raw}38, 0 2px 8px rgba(0,0,0,0.5)`,
+        border: `2px solid ${disabled ? 'rgba(255,255,255,0.06)' : raw + '20'}`,
+        boxShadow: disabled ? 'none' : `0 0 14px ${raw}60, 0 2px 8px rgba(0,0,0,0.5)`,
         opacity: disabled ? 0.18 : 1,
         cursor: disabled ? 'default' : 'pointer',
         pointerEvents: disabled ? 'none' : 'auto',
@@ -55,7 +93,7 @@ function ArrowBtn({ onClick, disabled, up, raw }: {
       onMouseEnter={e => { if (!disabled) (e.currentTarget as HTMLButtonElement).style.borderColor = raw + 'bb' }}
       onMouseLeave={e => { if (!disabled) (e.currentTarget as HTMLButtonElement).style.borderColor = raw + '60' }}
     >
-      <span style={{ color: disabled ? 'rgba(255,255,255,0.18)' : raw, fontSize: 15, lineHeight: 1 }}>
+      <span style={{ color: disabled ? 'rgba(255,255,255,0.18)' : raw, fontSize: 25, lineHeight: 1 }}>
         {up ? '↑' : '↓'}
       </span>
     </button>
@@ -64,26 +102,38 @@ function ArrowBtn({ onClick, disabled, up, raw }: {
 
 // ── Card interior ─────────────────────────────────────────────────────────────
 function CTMFCard({ ctmf }: { ctmf: typeof ctmfs[0] }) {
-  const { id, name, strand, projects, explanation, evidence, assessment, bestUsedWhen, evidenceImages, projectPath } = ctmf
-  const m = STRAND_META[strand]
-  const backLabel = projectPath ? (projectLabels[projectPath] ?? 'Project') : null
+  const { id, name, strand, projects, explanation, evidence, assessment, bestUsedWhen, evidenceImages, projectPaths } = ctmf
+  const strands  = getStrands(strand)
+  const m        = STRAND_META[strands[0]]
+  const isMulti  = strands.length > 1
 
   // Evidence image carousel — resets to first image whenever this card is shown
   const [imgIdx, setImgIdx] = useState(0)
   useEffect(() => { setImgIdx(0) }, [id])
 
+  const imgs     = evidenceImages ?? []
+  const hasMulti = imgs.length > 1
+  const curImg   = imgs[imgIdx]
+
   // Lightbox
   const [lightbox, setLightbox] = useState(false)
   useEffect(() => {
     if (!lightbox) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setLightbox(false) }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape')     setLightbox(false)
+      if (e.key === 'ArrowLeft')  setImgIdx(i => Math.max(0, i - 1))
+      if (e.key === 'ArrowRight') setImgIdx(i => Math.min(imgs.length - 1, i + 1))
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [lightbox])
+  }, [lightbox, imgs.length])
 
-  const imgs     = evidenceImages ?? []
-  const hasMulti = imgs.length > 1
-  const curImg   = imgs[imgIdx]
+  // Gradient utilities for multi-strand
+  const allRaws     = strands.map(s => STRAND_META[s].raw)
+  const gradientCss = isMulti ? makeEvenGradient(allRaws) : null
+
+  // Text style: gradient for multi-strand, solid for single
+  const labelStyle = strandTextStyle(strands)
 
   return (
     <div id={id} className="flex w-full h-full min-h-0 overflow-hidden">
@@ -91,7 +141,7 @@ function CTMFCard({ ctmf }: { ctmf: typeof ctmfs[0] }) {
       {/* ── LEFT: image ─────────────────────────────────────────── */}
       <div
         className="flex-shrink-0 flex flex-col gap-3"
-        style={{ flex: '0 0 40%', padding: '2rem', borderRight: `1px solid ${m.raw}15` }}
+        style={{ flex: '0 0 45%', padding: '2rem', borderRight: `1px solid ${m.raw}15` }}
       >
         {/* Image box — fills remaining column height; click to expand */}
         <div
@@ -124,7 +174,7 @@ function CTMFCard({ ctmf }: { ctmf: typeof ctmfs[0] }) {
                 }}>⤢</div>
               </div>
 
-              {/* n/total counter — top-right, only when multiple images */}
+              {/* n/total counter */}
               {hasMulti && (
                 <div
                   className="font-body tabular-nums"
@@ -145,7 +195,7 @@ function CTMFCard({ ctmf }: { ctmf: typeof ctmfs[0] }) {
                 </div>
               )}
 
-              {/* Prev / Next arrows — bottom corners, only when multiple images */}
+              {/* Prev / Next arrows */}
               {hasMulti && (
                 <>
                   <button
@@ -198,25 +248,30 @@ function CTMFCard({ ctmf }: { ctmf: typeof ctmfs[0] }) {
           )}
         </div>
 
-        {/* Caption — updates with the current image */}
+        {/* Caption */}
         {curImg?.caption && (
-          <p className="font-body text-[11px] text-dim leading-snug flex-shrink-0">
+          <p className="font-body text-[13px] leading-snug flex-shrink-0" style={{ color: 'rgba(255,255,255,0.65)' }}>
             {curImg.caption}
           </p>
         )}
 
-        {/* Back to project */}
-        {projectPath && CTMF_LINKS_ENABLED && (
-          <Link
-            to={`${projectPath}#${id}`}
-            className="flex-shrink-0 font-body text-xs flex items-center gap-1 group transition-opacity duration-150"
-            style={{ color: m.color, opacity: 0.6 }}
-            onMouseEnter={e => (e.currentTarget as HTMLAnchorElement).style.opacity = '1'}
-            onMouseLeave={e => (e.currentTarget as HTMLAnchorElement).style.opacity = '0.6'}
-          >
-            <span className="group-hover:-translate-x-0.5 transition-transform duration-150 inline-block">←</span>
-            Back to {backLabel}
-          </Link>
+        {/* Back to project — one link per project in `all` */}
+        {CTMF_LINKS_ENABLED && projectPaths && projectPaths.length > 0 && (
+          <div className="flex flex-col gap-1.5 flex-shrink-0">
+            {projectPaths.map(({ name: projName, path }) => (
+              <Link
+                key={path}
+                to={`${path}#${id}`}
+                className="font-body text-xs flex items-center gap-1 group transition-opacity duration-150"
+                style={{ ...labelStyle, opacity: 0.65 }}
+                onMouseEnter={e => (e.currentTarget as HTMLAnchorElement).style.opacity = '1'}
+                onMouseLeave={e => (e.currentTarget as HTMLAnchorElement).style.opacity = '0.65'}
+              >
+                <span className="group-hover:-translate-x-0.5 transition-transform duration-150 inline-block">←</span>
+                Back to {projectLabels[path] ?? projName}
+              </Link>
+            ))}
+          </div>
         )}
       </div>
 
@@ -232,14 +287,14 @@ function CTMFCard({ ctmf }: { ctmf: typeof ctmfs[0] }) {
               onClick={() => setLightbox(false)}
               style={{
                 position: 'fixed', inset: 0, zIndex: 9999,
-                background: 'rgba(0,0,0,0.6)',
+                background: 'rgba(0,0,0,0.88)',
                 display: 'flex', flexDirection: 'column',
                 alignItems: 'center', justifyContent: 'center',
                 gap: '1.25rem', padding: '2rem',
                 cursor: 'zoom-out',
               }}
             >
-              {/* Close button */}
+              {/* Close */}
               <button
                 onClick={e => { e.stopPropagation(); setLightbox(false) }}
                 style={{
@@ -252,23 +307,86 @@ function CTMFCard({ ctmf }: { ctmf: typeof ctmfs[0] }) {
                 }}
               >×</button>
 
-              {/* Full image */}
-              <img
-                src={import.meta.env.BASE_URL + curImg.src.replace(/^\//, '')}
-                alt={curImg.caption}
+              {/* Image row with side arrows */}
+              <div
                 onClick={e => e.stopPropagation()}
-                style={{
-                  maxWidth: '94vw', maxHeight: '86vh',
-                  objectFit: 'contain', borderRadius: 8,
-                  cursor: 'default',
-                }}
-              />
+                style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', cursor: 'default' }}
+              >
+                {/* Prev arrow */}
+                <button
+                  onClick={() => setImgIdx(i => Math.max(0, i - 1))}
+                  disabled={imgIdx === 0}
+                  aria-label="Previous figure"
+                  style={{
+                    width: 44, height: 44, borderRadius: 12, flexShrink: 0,
+                    background: 'rgba(10,8,26,0.82)',
+                    backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)',
+                    border: `1.5px solid ${imgIdx === 0 ? 'rgba(255,255,255,0.06)' : m.raw + '60'}`,
+                    boxShadow: imgIdx === 0 ? 'none' : `0 0 14px ${m.raw}38, 0 2px 8px rgba(0,0,0,0.5)`,
+                    opacity: imgIdx === 0 ? 0.18 : 1,
+                    cursor: imgIdx === 0 ? 'default' : 'pointer',
+                    color: imgIdx === 0 ? 'rgba(255,255,255,0.18)' : m.raw,
+                    fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    transition: 'opacity 0.15s, border-color 0.15s',
+                    pointerEvents: imgIdx === 0 ? 'none' : 'auto',
+                  }}
+                >←</button>
+
+                <img
+                  src={import.meta.env.BASE_URL + curImg.src.replace(/^\//, '')}
+                  alt={curImg.caption}
+                  style={{ maxWidth: '80vw', maxHeight: '78vh', objectFit: 'contain', borderRadius: 8, cursor: 'default' }}
+                />
+
+                {/* Next arrow */}
+                <button
+                  onClick={() => setImgIdx(i => Math.min(imgs.length - 1, i + 1))}
+                  disabled={imgIdx === imgs.length - 1}
+                  aria-label="Next figure"
+                  style={{
+                    width: 44, height: 44, borderRadius: 12, flexShrink: 0,
+                    background: 'rgba(10,8,26,0.82)',
+                    backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)',
+                    border: `1.5px solid ${imgIdx === imgs.length - 1 ? 'rgba(255,255,255,0.06)' : m.raw + '60'}`,
+                    boxShadow: imgIdx === imgs.length - 1 ? 'none' : `0 0 14px ${m.raw}38, 0 2px 8px rgba(0,0,0,0.5)`,
+                    opacity: imgIdx === imgs.length - 1 ? 0.18 : 1,
+                    cursor: imgIdx === imgs.length - 1 ? 'default' : 'pointer',
+                    color: imgIdx === imgs.length - 1 ? 'rgba(255,255,255,0.18)' : m.raw,
+                    fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    transition: 'opacity 0.15s, border-color 0.15s',
+                    pointerEvents: imgIdx === imgs.length - 1 ? 'none' : 'auto',
+                  }}
+                >→</button>
+              </div>
 
               {/* Caption */}
               {curImg.caption && (
-                <p className="font-body" style={{ color: 'rgba(255,255,255,0.9)', fontSize: 15, fontWeight: 500, textAlign: 'center', maxWidth: '70ch' }}>
+                <p className="font-body" style={{
+                  color: 'rgba(255,255,255,0.92)', fontSize: 14, fontWeight: 500, textAlign: 'center', maxWidth: '70ch',
+                  background: 'rgba(10,8,26,0.72)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
+                  border: '1px solid rgba(255,255,255,0.1)', borderRadius: 10,
+                  padding: '8px 20px',
+                }}>
                   {curImg.caption}
                 </p>
+              )}
+
+              {/* Counter */}
+              {hasMulti && (
+                <div
+                  onClick={e => e.stopPropagation()}
+                  className="font-body tabular-nums"
+                  style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 5,
+                    padding: '3px 14px', borderRadius: 9999,
+                    background: `${m.raw}14`, border: `1px solid ${m.raw}30`,
+                    fontSize: 12, letterSpacing: '0.06em', cursor: 'default',
+                  }}
+                >
+                  <span style={{ color: m.color, fontWeight: 700 }}>{imgIdx + 1}</span>
+                  <span style={{ color: 'rgba(255,255,255,0.25)' }}>/</span>
+                  <span style={{ color: 'var(--clr-text2)' }}>{imgs.length}</span>
+                </div>
               )}
             </motion.div>
           )}
@@ -281,32 +399,38 @@ function CTMFCard({ ctmf }: { ctmf: typeof ctmfs[0] }) {
 
         {/* Group 1: Header + divider */}
         <div style={{ flexShrink: 0 }}>
-          <p className="font-body text-[11px] uppercase tracking-[0.24em] mb-3 flex items-center gap-2.5"
-             style={{ color: m.color }}>
-            <span className="px-2 py-0.5 rounded text-[11px] font-bold"
-                  style={{ background: m.bg, border: `1px solid ${m.raw}35` }}>
-              {strand}
-            </span>
+          {/* Projects line — gradient text for multi-strand */}
+          <p
+            className="font-body text-[11px] uppercase tracking-[0.24em] mb-3"
+            style={labelStyle}
+          >
             {projects.join(' · ')}
           </p>
           <h2 className="font-display font-extrabold text-primary leading-[0.95]"
               style={{ fontSize: 'clamp(1.35rem, 2.5vw, 2.1rem)' }}>
             {name}
           </h2>
-          <div className="h-px" style={{ background: `${m.raw}1e`, marginTop: '1.25rem' }} />
+          <div
+            className="h-px"
+            style={{
+              background: isMulti ? gradientCss! : `${m.raw}1e`,
+              marginTop: '1.25rem',
+              opacity: isMulti ? 0.45 : 1,
+            }}
+          />
         </div>
 
         {/* Group 2: What it is | Best used when */}
         <div className="grid grid-cols-2 gap-6" style={{ flexShrink: 0 }}>
           <div>
-            <p className="font-body text-[12px] uppercase tracking-[0.2em] mb-2" style={{ color: m.color }}>
+            <p className="font-body text-[12px] uppercase tracking-[0.2em] mb-2" style={labelStyle}>
               What it is
             </p>
             <p className="font-body text-[15px] text-muted leading-[1.7] whitespace-pre-wrap line-clamp-3">{explanation}</p>
           </div>
           {bestUsedWhen && (
             <div>
-              <p className="font-body text-[12px] uppercase tracking-[0.2em] mb-2" style={{ color: m.color }}>
+              <p className="font-body text-[12px] uppercase tracking-[0.2em] mb-2" style={labelStyle}>
                 Best used when
               </p>
               <p className="font-body text-[15px] text-muted leading-[1.7] whitespace-pre-wrap">{bestUsedWhen}</p>
@@ -316,17 +440,17 @@ function CTMFCard({ ctmf }: { ctmf: typeof ctmfs[0] }) {
 
         {/* Group 3: Experience */}
         {evidence && (
-          <div style={{ flexShrink: 0 }}>
-            <p className="font-body text-[12px] uppercase tracking-[0.2em] mb-2" style={{ color: m.color }}>
+          <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+            <p className="font-body text-[12px] uppercase tracking-[0.2em] mb-2" style={{ ...labelStyle, flexShrink: 0 }}>
               Experience
             </p>
-            <p className="font-body text-[15px] text-muted leading-[1.7] whitespace-pre-wrap">{evidence}</p>
+            <p className="font-body text-[15px] text-muted leading-[1.7] whitespace-pre-wrap" style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingRight: '6px' }}>{evidence}</p>
           </div>
         )}
 
-        {/* Group 4: Assessment — grows to fill remaining space, scrolls if text is long */}
+        {/* Group 4: Assessment */}
         <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-          <p className="font-body text-[12px] uppercase tracking-[0.2em] mb-2" style={{ color: m.color, flexShrink: 0 }}>
+          <p className="font-body text-[12px] uppercase tracking-[0.2em] mb-2" style={{ ...labelStyle, flexShrink: 0 }}>
             Assessment
           </p>
           <p className="font-body text-[15px] text-muted leading-[1.7] whitespace-pre-wrap" style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingRight: '6px' }}>
@@ -339,23 +463,35 @@ function CTMFCard({ ctmf }: { ctmf: typeof ctmfs[0] }) {
 }
 
 // ── Carousel — card navigation only (arrows + keyboard) ───────────────────────
-// The section-to-section scroll behaviour is handled by CSS snap on the page.
 function Carousel({ initialFilter, initialId }: { initialFilter: Filter; initialId: string | null }) {
   const [active, setActive] = useState<Filter>(initialFilter)
   const [idx,    setIdx]    = useState(0)
   const [dir,    setDir]    = useState(1)
 
-  const filtered = ctmfs.filter(c => c.strand === active)
+  const filtered = (active === 'All'
+    ? [...ctmfs]
+    : ctmfs.filter(c => getStrands(c.strand).includes(active as Strand))
+  ).sort((a, b) => getStrands(a.strand).length - getStrands(b.strand).length)
   const current  = filtered[idx] ?? filtered[0]
-  const m        = current ? STRAND_META[current.strand] : STRAND_META.Frame
 
-  // Deep-link: jump to the right strand + card on mount
+  // Arrow + counter color follows the active FILTER, not the card being shown.
+  // 'All' → neutral; specific strand → that strand's color.
+  const NEUTRAL_RAW   = '#94a3b8'
+  const NEUTRAL_COLOR = 'rgba(255,255,255,0.6)'
+  const filterRaw   = active === 'All' ? NEUTRAL_RAW   : STRAND_META[active].raw
+  const filterColor = active === 'All' ? NEUTRAL_COLOR : STRAND_META[active].color
+
+  // m is still used for card-level glow (follows current card, not filter)
+  const primaryStrand = current ? getPrimaryStrand(current.strand) : 'Frame'
+  const m = STRAND_META[primaryStrand]
+
   useEffect(() => {
     if (!initialId) return
     const found = ctmfs.find(c => c.id === initialId)
     if (!found) return
-    setActive(found.strand)
-    const newFiltered = ctmfs.filter(c => c.strand === found.strand)
+    const ps = getPrimaryStrand(found.strand)
+    setActive(ps)
+    const newFiltered = ctmfs.filter(c => getStrands(c.strand).includes(ps))
     const newIdx = newFiltered.findIndex(c => c.id === initialId)
     if (newIdx !== -1) setIdx(newIdx)
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -369,7 +505,6 @@ function Carousel({ initialFilter, initialId }: { initialFilter: Filter; initial
     if (idx > 0) { setDir(-1); setIdx(i => i - 1) }
   }, [idx])
 
-  // Keyboard
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return
@@ -385,21 +520,25 @@ function Carousel({ initialFilter, initialId }: { initialFilter: Filter; initial
     setDir(1); setActive(f); setIdx(0)
   }
 
+  const countFor = (f: Filter) =>
+    f === 'All' ? ctmfs.length : ctmfs.filter(c => getStrands(c.strand).includes(f as Strand)).length
+
+  const ALL_RAWS = ['#FF4D6D', '#8B5CF6', '#22D3EE', '#F59E0B']
+
   return (
-    // 10vw side margins. justifyContent:center distributes remaining space
-    // evenly above/below the content row (arrows are inside the card column
-    // so they center to the card, not the full row).
     <section
       style={{
         height: `calc(100vh - ${layout.navHeight}px)`,
         scrollSnapAlign: 'start',
-        padding: `${layout.carousel.verticalPadding} ${layout.carousel.sidePadding}`,
+        paddingTop: layout.carousel.verticalPadding,
+        paddingBottom: layout.carousel.verticalPadding,
+        paddingLeft: layout.carousel.sidePadding,
+        paddingRight: '10vw',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
       }}
     >
-      {/* Content row fills all remaining height — no cap, card is as tall as possible */}
       <div
         style={{
           height: `clamp(${layout.carousel.cardMinHeight}px, ${layout.carousel.cardPreferredHeight}, ${layout.carousel.cardMaxHeight}px)`,
@@ -412,7 +551,7 @@ function Carousel({ initialFilter, initialId }: { initialFilter: Filter; initial
         {/* ── Filter column ─────────────────────────────────────── */}
         <div
           style={{
-            width: '210px',
+            width: '250px',
             flexShrink: 0,
             display: 'flex',
             flexDirection: 'column',
@@ -420,143 +559,133 @@ function Carousel({ initialFilter, initialId }: { initialFilter: Filter; initial
             justifyContent: 'center',
           }}
         >
-          {/* Inner wrapper: label + buttons, tightly grouped */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <p
               className="font-body"
-              style={{
-                fontSize: 11,
-                textTransform: 'uppercase',
-                letterSpacing: '0.22em',
-                color: 'rgba(255,255,255,0.38)',
-                marginBottom: 2,
-              }}
+              style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.22em', color: 'rgba(255,255,255,0.38)', marginBottom: 2 }}
             >
-              Strand
+             
             </p>
 
             {filters.map(f => {
               const isActive = active === f
-              const fm = STRAND_META[f]
+              const isAll    = f === 'All'
+
+              if (isAll) {
+                return (
+                  <button
+                    key="All"
+                    onClick={() => handleFilter('All')}
+                    style={{
+                      height: 100, width: '100%', padding: '0 28px', borderRadius: 9999,
+                      background: isActive
+                        ? 'linear-gradient(135deg, rgba(255,77,109,0.18), rgba(139,92,246,0.18), rgba(34,211,238,0.15), rgba(245,158,11,0.15))'
+                        : 'rgba(255,255,255,0.03)',
+                      border: `2px solid ${isActive ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.08)'}`,
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 2,
+                      outline: 'none', cursor: 'pointer',
+                      boxShadow: isActive ? `${ALL_RAWS.map(r => `0 0 18px ${r}28`).join(', ')}, 0 6px 20px rgba(0,0,0,0.5)` : 'none',
+                      transition: 'background 0.18s, border-color 0.18s, box-shadow 0.18s, transform 0.15s',
+                    }}
+                    onMouseEnter={e => { if (!isActive) { const el = e.currentTarget as HTMLButtonElement; el.style.background = 'rgba(255,255,255,0.06)'; el.style.borderColor = 'rgba(255,255,255,0.18)'; el.style.transform = 'scale(1.03)' } }}
+                    onMouseLeave={e => { if (!isActive) { const el = e.currentTarget as HTMLButtonElement; el.style.background = 'rgba(255,255,255,0.03)'; el.style.borderColor = 'rgba(255,255,255,0.08)'; el.style.transform = 'scale(1)' } }}
+                  >
+                    <span className="font-display" style={{ fontSize: 17, fontWeight: 700, color: isActive ? 'rgba(255,255,255,0.9)' : 'var(--clr-text2)', lineHeight: 1.2 }}>All</span>
+                    <span className="font-body" style={{ fontSize: 12, color: isActive ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.32)', marginTop: 1 }}>{countFor('All')} CTMFs</span>
+                  </button>
+                )
+              }
+              const rad_filter = 9999
+              const fm = STRAND_META[f as Strand]
               return (
                 <button
                   key={f}
                   onClick={() => handleFilter(f)}
                   style={{
-                    height: 76,
-                    width: '100%',
-                    padding: '0 28px',
-                    borderRadius: 9999,
-                    background: isActive ? `${fm.raw}3a` : `${fm.raw}18`,
-                    border: `2px solid ${isActive ? fm.raw + '90' : fm.raw + '38'}`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexDirection: 'column',
-                    gap: 3,
-                    outline: 'none',
-                    cursor: 'pointer',
-                    transform: 'scale(1)',
-                    boxShadow: isActive ? `0 0 28px ${fm.raw}50, 0 6px 20px rgba(0,0,0,0.5)` : 'none',
+                    height: 75, width: '100%', padding: '0 28px', borderRadius: rad_filter,
+                    background: isActive ? `${fm.raw}5a` : `${fm.raw}30`,
+                    border: `0px solid ${isActive ? fm.raw + '90' : fm.raw + '30'}`,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 2,
+                    outline: 'none', cursor: 'pointer', transform: 'scale(1)',
+                    boxShadow: isActive ? `0 0 28px ${fm.raw}70, 0 6px 20px rgba(0,0,0,0.5)` : 'none',
                     transition: 'background 0.18s, border-color 0.18s, box-shadow 0.18s, transform 0.15s',
                   }}
-                  onMouseEnter={e => {
-                    if (!isActive) {
-                      const el = e.currentTarget as HTMLButtonElement
-                      el.style.background = `${fm.raw}2a`
-                      el.style.borderColor = `${fm.raw}68`
-                      el.style.transform = 'scale(1.03)'
-                      el.style.boxShadow = `0 0 18px ${fm.raw}32`
-                    }
-                  }}
-                  onMouseLeave={e => {
-                    if (!isActive) {
-                      const el = e.currentTarget as HTMLButtonElement
-                      el.style.background = `${fm.raw}18`
-                      el.style.borderColor = `${fm.raw}38`
-                      el.style.transform = 'scale(1)'
-                      el.style.boxShadow = 'none'
-                    }
-                  }}
+                  onMouseEnter={e => { if (!isActive) { const el = e.currentTarget as HTMLButtonElement; el.style.background = `${fm.raw}2a`; el.style.borderColor = `${fm.raw}68`; el.style.transform = 'scale(1.03)'; el.style.boxShadow = `0 0 18px ${fm.raw}32` } }}
+                  onMouseLeave={e => { if (!isActive) { const el = e.currentTarget as HTMLButtonElement; el.style.background = `${fm.raw}18`; el.style.borderColor = `${fm.raw}38`; el.style.transform = 'scale(1)'; el.style.boxShadow = 'none' } }}
                 >
-                  <span className="font-display" style={{ fontSize: 17, fontWeight: 700, color: isActive ? fm.color : 'var(--clr-text2)', lineHeight: 1.2 }}>
-                    {f}
-                  </span>
-                  <span className="font-body" style={{ fontSize: 13, color: isActive ? `${fm.raw}cc` : 'rgba(255,255,255,0.32)', marginTop: 2 }}>
-                    {ctmfs.filter(c => c.strand === f).length} CTMFs
-                  </span>
+                  <span className="font-display" style={{ fontSize: 15, fontWeight: 700, color: isActive ? fm.color : 'var(--clr-text2)', lineHeight: 1.2 }}>{f}</span>
+                  <span className="font-body" style={{ fontSize: 12, color: isActive ? `${fm.raw}cc` : 'rgba(255,255,255,0.32)', marginTop: 1 }}>{countFor(f)} CTMFs</span>
                 </button>
               )
             })}
           </div>
         </div>
 
-        {/* ── Card column: ↑ arrow · card · ↓ arrow ─────────────
-              Arrows live here so they center to the card, not the full row.
-              Gap between arrow and card is controlled by column gap.        ───────────────────────────────────────────────────── */}
-        <div
-          style={{
-            flex: 1,
-            minWidth: 0,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.875rem',
-          }}
-        >
-          {/* ↑ arrow — centered in card column */}
-          <div style={{ display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
-            <ArrowBtn onClick={goPrev} disabled={idx === 0} up raw={m.raw} />
-          </div>
+        {/* ── Card column ───────────────────────────────────────── */}
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'row', gap: '2rem' }}>
 
-          {/* Card */}
-          <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
+          {/* Card area */}
+          <div style={{ flex: 1, minWidth: 0, position: 'relative' }}>
 
-            {/* Counter — floats top-right just above the card */}
+            {/* Counter — tinted to active filter color */}
             <div
               className="font-body tabular-nums"
               style={{
                 position: 'absolute', top: '-2rem', right: 0,
                 display: 'inline-flex', alignItems: 'center', gap: 5,
                 padding: '3px 12px', borderRadius: 9999,
-                background: `${m.raw}14`, border: `1px solid ${m.raw}30`,
+                background: `${filterRaw}14`, border: `1px solid ${filterRaw}30`,
                 fontSize: 12, letterSpacing: '0.06em',
               }}
             >
-              <span style={{ color: m.color, fontWeight: 700 }}>{idx + 1}</span>
+              <span style={{ color: filterColor, fontWeight: 700 }}>{idx + 1}</span>
               <span style={{ color: 'rgba(255,255,255,0.25)' }}>/</span>
               <span style={{ color: 'var(--clr-text2)' }}>{filtered.length}</span>
             </div>
 
-            <div
-              style={{
-                position: 'absolute', inset: 0,
-                borderRadius: 20, overflow: 'hidden',
-                background: 'var(--clr-surface)',
-                border: `1px solid rgba(139,92,246,0.08)`,
-                boxShadow: `0 0 60px ${m.raw}14, 0 16px 48px rgba(0,0,0,0.4)`,
-                transition: 'box-shadow 0.4s ease',
-              }}
-            >
-              <AnimatePresence custom={dir} initial={false}>
-                <motion.div
-                  key={current?.id ?? 'empty'}
-                  custom={dir}
-                  variants={slideVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-                  style={{ position: 'absolute', inset: 0 }}
+            {/* Card */}
+            {(() => {
+              const curStrands = current ? getStrands(current.strand) : ['Frame' as Strand]
+              const curIsMulti = curStrands.length > 1
+              const curRaws    = curStrands.map(s => STRAND_META[s].raw)
+              const ambientGlow = curIsMulti
+                ? curRaws.map(r => `0 0 90px ${r}1a`).join(', ') + `, 0 16px 48px rgba(0,0,0,0.4)`
+                : `0 0 90px ${m.raw}1a, 0 16px 48px rgba(0,0,0,0.4)`
+
+              return (
+                <div
+                  style={{
+                    position: 'absolute', inset: 0,
+                    borderRadius: 20, overflow: 'hidden',
+                    background: 'var(--clr-surface)',
+                    border: '1px solid rgba(255,255,255,0.05)',
+                    boxShadow: ambientGlow,
+                    transition: 'box-shadow 0.4s ease',
+                  }}
                 >
-                  {current && <CTMFCard ctmf={current} />}
-                </motion.div>
-              </AnimatePresence>
-            </div>
+                  <AnimatePresence custom={dir} initial={false}>
+                    <motion.div
+                      key={current?.id ?? 'empty'}
+                      custom={dir}
+                      variants={slideVariants}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+                      style={{ position: 'absolute', inset: 0 }}
+                    >
+                      {current && <CTMFCard ctmf={current} />}
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+              )
+            })()}
           </div>
 
-          {/* ↓ arrow — centered in card column */}
-          <div style={{ display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
-            <ArrowBtn onClick={goNext} disabled={idx >= filtered.length - 1} up={false} raw={m.raw} />
+          {/* ↑ / ↓ arrows stacked on the right, vertically centred */}
+          <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '2rem', flexShrink: 0 }}>
+            <ArrowBtn onClick={goPrev} disabled={idx === 0} up raw={filterRaw} />
+            <ArrowBtn onClick={goNext} disabled={idx >= filtered.length - 1} up={false} raw={filterRaw} />
           </div>
         </div>
       </div>
@@ -568,8 +697,6 @@ function Carousel({ initialFilter, initialId }: { initialFilter: Filter; initial
 export function CTMFs() {
   const { hash } = useLocation()
 
-  // CSS scroll-snap — snaps sections into full view without touching card navigation.
-  // Cleaned up when navigating away so other pages are unaffected.
   useEffect(() => {
     const html = document.documentElement
     const prevSnap = html.style.scrollSnapType
@@ -587,14 +714,14 @@ export function CTMFs() {
   if (hash) {
     const id = hash.slice(1)
     const found = ctmfs.find(c => c.id === id)
-    if (found) { initialFilter = found.strand; initialId = id }
+    if (found) { initialFilter = getPrimaryStrand(found.strand); initialId = id }
   }
 
   return (
     <div className="pt-16">
 
       {/* ══════════════════════════════════════════════════
-          SECTION 1 — Intro, natural height, two columns
+          SECTION 1 — Intro
       ══════════════════════════════════════════════════ */}
       <section
         className="relative dot-grid overflow-hidden px-10 md:px-16 py-20 pb-28"
@@ -605,7 +732,6 @@ export function CTMFs() {
 
         <div className="relative z-10 flex items-start gap-16 max-w-6xl mx-auto">
 
-          {/* Left: title */}
           <div className="flex-1 min-w-0">
             <motion.p
               initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
@@ -613,7 +739,6 @@ export function CTMFs() {
             >
               Projects · Concepts, Tools, Models &amp; Frameworks
             </motion.p>
-
             <motion.h1
               initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.07 }}
               className="font-display font-extrabold text-primary leading-[0.88] mb-8"
@@ -621,18 +746,17 @@ export function CTMFs() {
             >
               <span className="gradient-text-purple">CTMFs</span>
             </motion.h1>
-
             <motion.p
               initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.14 }}
               className="font-body text-sm text-muted leading-relaxed max-w-xs"
             >
-              [Your philosophy on CTMF selection — how passion and structure inform which tools you reach for.]
+              A handbook of strategies for future reference and reflection.
             </motion.p>
           </div>
 
-          {/* Right: FDCR definitions */}
+          {/* Right: FDCR definitions — only the four strands */}
           <div className="flex-shrink-0 flex flex-col gap-7" style={{ width: '42%' }}>
-            {filters.map((f, i) => {
+            {strandFilters.map((f, i) => {
               const fm = STRAND_META[f]
               return (
                 <motion.div
@@ -650,7 +774,6 @@ export function CTMFs() {
           </div>
         </div>
 
-        {/* Scroll hint */}
         <motion.div
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7, duration: 0.5 }}
           className="absolute bottom-8 left-10 md:left-16 flex items-center gap-3"
@@ -659,15 +782,14 @@ export function CTMFs() {
             animate={{ y: [0, 6, 0] }} transition={{ duration: 1.5, repeat: Infinity }}
             className="w-px h-7 bg-gradient-to-b from-purple to-transparent"
           />
-          <p className="font-body text-[10px] uppercase tracking-[0.28em]"
-             style={{ color: 'rgba(255,255,255,0.75)' }}>
+          <p className="font-body text-[10px] uppercase tracking-[0.28em]" style={{ color: 'rgba(255,255,255,0.75)' }}>
             Scroll to explore
           </p>
         </motion.div>
       </section>
 
       {/* ══════════════════════════════════════════════════
-          SECTION 2 — Carousel (rendered by Carousel component)
+          SECTION 2 — Carousel
       ══════════════════════════════════════════════════ */}
       <Carousel initialFilter={initialFilter} initialId={initialId} />
 

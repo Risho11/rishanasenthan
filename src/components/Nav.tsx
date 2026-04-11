@@ -52,12 +52,12 @@ export function Nav() {
         <div className="hidden md:flex items-center gap-8">
           <NavLink to="/position" className={linkClass}>Position</NavLink>
 
-          {/* Projects dropdown — includes CTMFs as sub-item */}
+          {/* Projects dropdown */}
           <div ref={dropdownRef} className="relative">
             <button
               onClick={() => setProjectsOpen(v => !v)}
               className={`font-display text-sm font-medium transition-colors duration-200 flex items-center gap-1.5 ${
-                projectsOpen ? 'text-purple' : 'text-muted hover:text-primary'
+                projectsOpen || location.pathname.startsWith('/projects') ? 'text-purple' : 'text-muted hover:text-primary'
               }`}
             >
               Projects
@@ -82,17 +82,12 @@ export function Nav() {
                       {p.title}
                     </Link>
                   ))}
-                  {/* Separator */}
-                  <div className="my-1 mx-4 h-px" style={{ background: 'rgba(139,92,246,0.12)' }} />
-                  <Link to="/projects/ctmfs"
-                    className="block px-5 py-2.5 font-body text-sm text-muted hover:text-purple hover:bg-surface2 transition-all duration-150">
-                    CTMFs
-                  </Link>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
 
+          <NavLink to="/ctmfs" className={linkClass}>CTMFs</NavLink>
           <NavLink to="/references" className={linkClass}>References</NavLink>
         </div>
 
@@ -120,9 +115,7 @@ export function Nav() {
                   {p.title}
                 </NavLink>
               ))}
-              <NavLink to="/projects/ctmfs" className="block py-2.5 font-display text-sm text-muted hover:text-purple transition-colors pl-4">
-                CTMFs
-              </NavLink>
+              <NavLink to="/ctmfs" className="block py-3 font-display text-sm text-muted hover:text-primary transition-colors">CTMFs</NavLink>
               <NavLink to="/references" className="block py-3 font-display text-sm text-muted hover:text-primary transition-colors">References</NavLink>
             </div>
           </motion.div>

@@ -131,17 +131,18 @@ export const projects: ProjectConfig[] = [
     accentColor: 'cyan',
     oneLiner:    'A matboard bridge built to balance seven simultaneous failure conditions — where iteration was code-driven and strength came from geometry, not volume.',
     ctmfIds: [
-      { id: 'requirements',      name: 'Requirements' },
-      { id: 'triz',              name: 'TRIZ' },
-      { id: 'reference-design',  name: 'Reference Design' },
+      { id: 'requirements',             name: 'Requirements' },
+      { id: 'triz',                     name: 'TRIZ' },
+      { id: 'reference-design',         name: 'Reference Design' },
+      { id: 'mathematical-prototyping', name: 'Mathematical Prototyping' },
     ],
     // ── One-pager (uncomment + fill in paths when images are ready) ─────────
-    // onePager: {
-    //   front: '/images/bridge-onepager-front.jpg',
-    //   back:  '/images/bridge-onepager-back.jpg',
-    //   altFront: 'CIV102 Bridge Design one-pager, front side',
-    //   altBack:  'CIV102 Bridge Design one-pager, back side',
-    // },
+    onePager: {
+      front: '/images/civ-front.jpeg',
+      back:  '/images/civ-back.jpeg',
+      altFront: 'CIV102 Bridge Design one-pager, front side',
+      altBack:  'CIV102 Bridge Design one-pager, back side',
+    },
   },
 
   {
@@ -201,11 +202,11 @@ export const layout = {
   navHeight: 64,
   carousel: {
     /** Minimum card height in px */
-    cardMinHeight:       580,
+    cardMinHeight:       500,
     /** Preferred card height (CSS value) */
-    cardPreferredHeight: '86vh',
+    cardPreferredHeight: '70vh',
     /** Maximum card height in px */
-    cardMaxHeight:       900,
+    cardMaxHeight:       720,
     /** Left/right padding of the carousel section */
     sidePadding:         '10vw',
     /** Top/bottom padding of the carousel section */

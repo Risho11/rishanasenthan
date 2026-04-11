@@ -43,7 +43,7 @@ export default function App() {
         <Routes>
           <Route path="/"          element={<Home />} />
           <Route path="/position"  element={<Position />} />
-          <Route path="/projects/ctmfs" element={<CTMFs />} />
+          <Route path="/ctmfs" element={<CTMFs />} />
           <Route path="/references" element={<References />} />
 
           {/* Project routes — auto-generated from enabledProjects in site/portfolio.config.ts */}

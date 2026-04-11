@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useReveal } from '../hooks/useReveal'
+import { PositionBooklet } from '../components/PositionBooklet'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Position page — morph shape in left column driven by scroll progress.
@@ -9,14 +10,14 @@ import { useReveal } from '../hooks/useReveal'
 
 // Primary structural values — given full treatment
 const structurePrimary = [
-  { label: 'Priority',   text: '[Visual systems to quantify importance — Edit in Position.tsx]' },
-  { label: 'Clarity',    text: 'Simplicity is key in communication, which is essential in any human-centered project. In both communicating ideas to the design team and to external stakeholders, clarity and conciseness is the pathway to understanding.' },
+  { label: 'Priority',   text: 'There are always many aspects of a design project to consider, and often requires informed decisions on what tasks to focus on. Setting priorities is cruicial for many points of the design process, such as design scope decisions, selecting requirements for testing, and even prioritizing time and the tasks for the team to complete by the day or week. This helps make sure things get done and have a meaningful impact.' },
+  { label: 'Clarity',    text: 'Simplicity is key in communication, which is essential in any human-centered project. In both communicating ideas to the design team and to external stakeholders, clarity and conciseness is the pathway to understanding. Only then can passion be expressed and grasped by the audience, team members and community stakeholders alike.' },
 ]
 
 // Secondary structural values — brief, supporting
 const structureSecondary = [
-  { label: 'Time as a constraint',    text: '[Edit in Position.tsx]' },
-  { label: 'Knowing what to focus on', text: '[Edit in Position.tsx]' },
+  { label: 'Time as a constraint',    text: 'A design can never fully be \'complete\', but every project has a time frame. Learning to practice efficiency and knowing what to focus on helps to streamline the process no matter how little the team is given.' },
+  { label: 'Scope and Purpose', text: 'Scoping is a process that should be asked throughout the project, no matter what stage. Once the **main** idea – the purpose or fundamental value – is established, it\'s easier to generate ideas, focus progress in the right direction, and explain concepts meaningfully.' },
 ]
 
 // MorphSidebar — sticky, stays centred in viewport while scrolling through the section
@@ -143,8 +144,7 @@ export function Position() {
             transition={{ duration: 0.7, delay: 0.2 }}
             className="font-body text-lg text-muted max-w-xl leading-loose"
           >
-            [Introductory paragraph — frame the passion ↔ structure idea.
-            Edit directly in src/pages/Position.tsx]
+            My perspective on engineering design, shaped by my experiences, beliefs, and core values as an student engineer and as an individual.
           </motion.p>
         </div>
       </section>
@@ -171,7 +171,7 @@ export function Position() {
                   className="font-display font-extrabold text-primary mb-8 leading-tight"
                   style={{ fontSize: 'clamp(2.8rem, 6vw, 4.5rem)' }}
                 >
-                  The fuel that drives<br />human-centered design.
+                  The essence of<br />human-centered design.
                 </h2>
 
                 {/* Core statement — pull-quote */}
@@ -218,8 +218,7 @@ export function Position() {
                 />
               </div>
               <blockquote className="font-display text-xl font-light italic text-muted leading-relaxed max-w-sm pt-2">
-                [Transitional thought — how unconstrained passion without structure stays
-                undirected, and why the balance matters. Edit in src/pages/Position.tsx]
+                Passion is the fundamental groundwork for any design project, but passion alone can lead to aimless ideation without any true purpose or direction. There needs to be another aspect to engineering design to shape and guide this passion and direct it to where it actually matters.
               </blockquote>
             </div>
 
@@ -236,11 +235,10 @@ export function Position() {
                   className="font-display font-extrabold text-primary mb-6 leading-tight"
                   style={{ fontSize: 'clamp(2.8rem, 6vw, 4.5rem)' }}
                 >
-                  The lens that channels<br />passion into impact.
+                  Channeling passion<br />where it matters.
                 </h2>
                 <p className="font-body text-base text-muted leading-loose max-w-prose mb-12">
-                  [Your structure section — efficiency, scope, priority, clarity,
-                  documentation as version history. Edit in src/pages/Position.tsx]
+                  Structure makes sure that passion is directed in the right place, establishes purpose, and guides team communication and quality of design work.
                 </p>
               </div>
 
@@ -329,7 +327,7 @@ export function Position() {
             >
               Rough documentation can be extremely helpful to get ideas flowing —
               I usually set aside a document to 'brain dump' as trying to get things
-              right the first time inhibits passion and creativity. This provides insight into my thinking process and ____.
+              right the first time inhibits passion and creativity. This provides insight into my thinking process and position.
             </motion.p>
             <motion.p
               initial={{ opacity: 0, y: 16 }}
@@ -358,15 +356,35 @@ export function Position() {
             Evolution — since January 2026
           </p>
           <h3
-            className="font-display font-bold text-primary mb-6 leading-tight"
+            className="font-display font-bold text-primary mb-8 leading-tight"
             style={{ fontSize: 'clamp(2rem, 4vw, 2.8rem)' }}
           >
             How my position has grown
           </h3>
-          <p className="font-body text-base text-muted leading-loose max-w-prose">
-            [Reflect on how your position has shifted since your Praxis I position statement.
-            What has been reinforced? What has changed? Edit in src/pages/Position.tsx]
-          </p>
+
+          <div style={{ display: 'flow-root' }}>
+            {/* Booklet floated right — all paragraphs below flow around it */}
+            <div className="flex-shrink-0" style={{ float: 'right', marginLeft: '2.5rem', marginBottom: '0.5rem' }}>
+              <PositionBooklet />
+            </div>
+
+            <div className="space-y-6">
+              <p className="font-body text-base text-muted leading-loose">
+                I value introspection and reflection to iterate on my position and understand myself as an individual. I have learned that a rock-solid sense of position leads to biases, which cannot be entirely prevented but are important to recognize.
+              </p>
+              <p className="font-body text-base text-muted leading-loose">
+                Each design project has further shaped and refined my position as a student engineer as I learn new ways to structure the design approach, grasp situational contexts, and communicate effectively with team members. I started Engineering Science with a strong sense of passion and curiosity, and since then the strategies I have learned to channel and direct it has caused my position to branch out from there, introducing new concepts and complexities as time went on.
+              </p>
+              <p className="font-body text-base text-muted leading-loose">
+                My position statement in January focused on three main 'Axioms of Engineering': Passion, Research, and Clarity, where the second axiom focuses on stakeholder values and research as a way to represent the intrinsic value of teamwork and togetherness in engineering design. I also explain how my experience as a performer and artist has shaped my view on engineering design, as well as my curiosity.
+              
+                As I journeyed further into engineering design projects, I leaned more into structure and efficiency in the design process, the value of prioritizing tasks, and conciseness in communication. Where I am at the moment is trying to integrate these structural approaches in ways to keep the underlying empathy, creativity, and curiosity within sight.
+              </p>
+              <p className="font-body text-base text-muted leading-loose">
+                As I complete my first year of Engineering Science, I continue to reflect on how I <em>integrate</em> and implement my position into my actions and decisions – recognizing when passion goes out of design and feasibility boundaries, or when my focus on structure inhibits flexibility and a true sense of teamwork. These experiences taught me that balance between what I view as structure and the passion and empathy that drives the human-centric nature of engineering design is one of the most important aspects of my position to focus on and further explore throughout my time as a student engineer.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
     </div>

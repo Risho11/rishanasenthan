@@ -33,7 +33,7 @@ export function CTMFReference({ id, name, strand }: CTMFReferenceProps) {
     return (
       <Link
         id={id}
-        to={`/projects/ctmfs#${id}`}
+        to={`/ctmfs#${id}`}
         className={`${sharedClass} transition-all duration-200 group`}
         style={sharedStyle}
         onMouseOver={e => (e.currentTarget.style.boxShadow = `0 0 20px rgba(139,92,246,0.15)`)}

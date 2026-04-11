@@ -17,10 +17,20 @@
 
 Our team wanted to develop a GoPro support system that allows Jonathan creative control in filming — to independently and intuitively manipulate the camera as he envisions it. Our focus was on simplicity, reduction of physical strain, and filming visibility.
 
-Jonathan is a filmmaker. The design challenge was not about giving him access to a camera — it was about giving him the same intuitive creative control that any filmmaker expects: framing a shot, adjusting angle, and capturing the moment he intended. 
+We wanted to focus on giving Jonathan the same intuitive creative control that any filmmaker expects: framing a shot, adjusting angle, and capturing the moment he intended. 
 
 As a team, we devised three major concepts: the Table Slider, the Handlebar Support, and the WRC Filming Gimbal, in which we recommended the lattermost during our final pitch.
-
+<EvidenceRow>
+  <EvidenceCard label="Table Slider">
+    <img src={`${import.meta.env.BASE_URL}images/table-slider.jpeg`} alt="..." className="w-full rounded" />
+  </EvidenceCard>
+  <EvidenceCard label="Handlebar Support">
+    <img src={`${import.meta.env.BASE_URL}images/cad-sim.jpeg`} alt="..." className="w-full rounded" />
+  </EvidenceCard>
+  <EvidenceCard label="Handlebar Support">
+    <img src={`${import.meta.env.BASE_URL}images/gimbal.jpeg`} alt="..." className="w-full rounded" />
+  </EvidenceCard>
+</EvidenceRow>
 
 ---
 
@@ -28,20 +38,16 @@ As a team, we devised three major concepts: the Table Slider, the Handlebar Supp
 
 ### Focus on Individuality and Creative Control
 
-With such an individualized opportunity, Jonathan's specific context, aspirations, and constraints shaped every decision the team made. Unlike previous design projects, this involved contact with a real community, and that intrigued me especially to ask questions about Jonathan himself. I truly wanted to get to know him better and make that connection on the level of a fellow artist.
+With such an individualized opportunity, Jonathan's specific context, aspirations, and constraints shaped the decisions our team made. Unlike previous design projects, this involved contact with a real community, and that drove me to ask questions about Jonathan himself. I truly wanted to get to know him better and make that connection on the level of a fellow artist.
 
 <EvidenceCard label="Figure 1" caption="Excerpt from the team's first round of questions to the Pegasus team and Jonathan, focusing on his individual experience, goals, and inspirations.">
-  {<img src="/images/jonathan_qa.jpeg" alt="Stakeholder framing" className="w-full rounded" />}
+  {<img src="/images/jonathan_qa.jpeg" alt="Questions for Jonathan" className="w-full rounded" />}
 </EvidenceCard>
 
 Rescoping from pure design for accessibility to the creative aspects of Jonathan's goals was a major pivot in establishing mobility (the ability to execute a variety of filming techniques) as a major objective. 
 
-<SideNote aspect="passion" image="/images/pre-meeting-notes.jpeg">
-  Freewriting before team syncs helped me articulate my own understanding of Jonathan's context before bringing it to the group — treating each pre-meeting reflection as a mini-presentation of what I wanted the team to think about. This compressed discussion time and made the conversations more focused.
-</SideNote>
-
-<SideNote aspect="structure" image="/images/pre-meeting-notes.jpeg">
-  I also developed a numerical prioritization system to rank objectives — converting qualitative stakeholder values into scores that could be compared across concepts.
+<SideNote aspect="structure" image="/images/ngo_prioritization.jpeg">
+  I also developed a numerical prioritization system to rank objectives based on two criteria: how important it was in fulfilling major stakeholder goals (essentially how much the project would be impacted if that objective were to not be taken into account – defining visibility and mobility as our two major goals) and how hard it would be to integrate into possible design ideas. This helped our team focus on a set of objectives for concept generation and focus on another set of objectives for testing and presentation.
 </SideNote>
 
 <CTMFReference id="requirements" name="Requirements" strand="Frame" />
@@ -63,17 +69,23 @@ Using a morph chart as a means of categorization of major sub-functions and list
 
 ### Meeting with the Community
 
-On March 30th, two team members met with Jonathan, Jerome, and members of Pegasus to test three physical prototypes in person. The session surfaced constraints that no desk-based analysis could have predicted.
+On March 30th, a team member and myself met with Jonathan, Jerome, and members of Pegasus to test three physical prototypes in person.
 
-The Handlebar design drew the strongest response. Jonathan demonstrated sufficient thumb dexterity for the button mechanism and reached over 15 degrees of upward tilt — the intended range. Jerome flagged mounting stability as a concern given the wheelchair's detachable armrests.
+The tests conducted at this validation meeting were mostly proxy tests, meaning that only a specific function was tested using part of a prototype. 
+
+<CTMFReference id="proxy-testing" name="Proxy Testing" strand="Represent" />
+<SideNote aspect="passion">
+  Watching Jonathan interact with each prototype made the selection criteria feel concrete, and reinforced the belief I have that without stakeholder input, no amount of external research can make us engineering designers qualified to design for them. The moment he described the gimbal as "easy to use" than any measurement we took. We also learned his favourite colour was purple (which was also mine, if you couldn't already tell from the layout of this website!), and found ways to carry that into the final design and all our prototypes.
+</SideNote>
+The Handlebar design drew the strongest response. Jonathan demonstrated sufficient thumb dexterity for the button mechanism and reached over 15 degrees of upward tilt. Though this was the intended range, it was fundamentally limited in movement.
 
 The Table Slider revealed a clear usability issue: Jonathan strained visibly on horizontal translation, required repeated prompts to complete the motion, and Jerome noted that even a smoother version would be tiring in sustained use.
 
-The WRC Gimbal was the only prototype Jonathan described as "easy to use" without prompting. Jerome confirmed it as the most feasible and least physically demanding option, and noted it could also integrate with the existing iPad at Pegasus — expanding usability without added complexity. This directly shaped our final recommendation.
+The WRC Gimbal was the only prototype Jonathan described as "easy to use" without prompting. Jerome confirmed it as the most feasible and least physically demanding option, and noted it could also integrate with the existing iPad at Pegasus.
 
-<SideNote aspect="passion">
-  Watching Jonathan interact with each prototype made the selection criteria feel concrete in a way no document could. The moment he described the gimbal as "easy to use" — unprompted — was more decisive than any measurement we took. We also learned his favourite colour was purple, and wanted to find a way to carry that into the final design.
-</SideNote>
+ 
+
+
 
 ### Presenting our Process - Beta Release
 
@@ -96,7 +108,9 @@ The final recommendation was a GoPro support system prioritizing simplicity, red
 </EvidenceCard>
 
 ---
-
+<SideNote aspect="structure" image="/images/pre-meeting-notes.jpeg">
+  **Freewriting** before team syncs helped me articulate my own understanding of the current progress and ideas from individual reflection and work before bringing it to the group. I sometimes found that I had opinions about our team's current state I hadn't given deep thought to previously. Then, by condensing my 'brain dump' into actionable items, questions and thoughts, each pre-meeting reflection became a mini-presentation of what I wanted the team to think about and answer. This compressed discussion time and made the conversations more focused.
+</SideNote>
 <PositionReflection>
 This project is where my position on structure and communication did the most visible work.
 

@@ -265,7 +265,7 @@ body {
   /* Passion → left margin */
   .sidenote-passion .sidenote-card {
     position: absolute;
-    right: calc(100% + 4rem);   /* gap from prose content left edge */
+    right: calc(100% + 2.5rem);   /* gap from prose content left edge */
     width: calc(50vw - 488px);
     max-width: 380px;
     top: -0.5rem;
@@ -275,7 +275,7 @@ body {
   /* Structure → right margin */
   .sidenote-structure .sidenote-card {
     position: absolute;
-    left: calc(100% + 4rem);    /* gap from prose content right edge */
+    left: calc(100% + 2.5rem);    /* gap from prose content right edge */
     width: calc(50vw - 488px);
     max-width: 380px;
     top: -0.5rem;

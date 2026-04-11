@@ -34,11 +34,11 @@ Our team's bridge consists of a top deck, two webs with glue tabs on either side
 
 The underlying goal of the design and testing portion of the process involved was to balance seven failure loading conditions: flexural compression, flexural tension, shear force, glue shear force, and four plate buckling cases. The initial goal our team set was to make all seven failure modes trigger at the same applied load, i.e. to get the maximum applied load for those seven failure mode are as even as possible.
 
-To support analysis, I wrote a program that narrowed the evaluation space to the point of maximum bending moment on the bending moment diagram, with the option to customize start and end wheel positions, as well as the number of BMD diagrams to overlay on the resulting display (1). Doing this up front made every subsequent iteration faster by only focusing analysis on that pinpoint.
+To support analysis, I wrote a program that narrowed the evaluation space to the point of maximum bending moment on the bending moment diagram, with the option to customize start and end wheel positions, as well as the number of BMD diagrams to overlay on the resulting display [Figure 1]. Doing this up front made every subsequent iteration faster by only focusing analysis on that pinpoint.
 
 ### Design Iterations and Parameter Changes
 
-The testing program used an Excel file format to allow different cross-sectional designs to be evaluated without rewriting code for each iteration.
+The testing program used an Excel file format to allow different cross-sectional designs as mathematical prototypes to be evaluated without rewriting code for each iteration. 
 
 <SideNote aspect="structure">
   The decision to put in the extra effort to come up with a universal format greatly streamlined the process, minimized redundant work, and shaped my current view on efficiency. Once the analysis logic was written, changing the design should require only changing the input parameters.
@@ -53,11 +53,13 @@ The testing program used an Excel file format to allow different cross-sectional
   </EvidenceCard>
 </EvidenceRow>
 
-The first design was the strongest we tested — a full two-layer deck at constant depth, dimensions optimized until compression governed at a minimum factor of safety near 3 across all seven failure modes. It had one fatal flaw: it needed more matboard than we were given, before even accounting for diaphragms. The priority shifted from maximizing strength to staying within material budget.
+<CTMFReference id="mathematical-prototyping" name="Mathematical Prototyping" strand="Represent" />
 
-A varying-depth design followed: a double-layer mid-section where moment is highest, single-layer at the ends. Efficient in theory — until it wasn't. The height difference split the bridge into three pieces held together only by vertical glue joints. In VQ/Ib, a thin vertical bond drives b down and stress up, producing a failure the testing software cannot flag. Any future design would need matboard backing every vertical splice.
+The first design was the strongest we tested — a full two-layer deck at constant depth, dimensions optimized until compression governed at a minimum factor of safety near 3 across all seven failure modes. However, it need matboard than we were given, before even accounting for diaphragms. The priority shifted from maximizing strength to staying within material budget.
 
-The trapezoidal-depth approach distributed splice locations and added supporting strips beneath each one. Reviewing footage of a nearly identical bridge under load — collapsing cleanly at the glued sections, matboard barely harmed [1] — made the pattern clear: a full-section splice concentrated at one length is a structural liability regardless of the backing beneath it. Splices would need to be offset.
+A varying-depth design followed: a double-layer mid-section where moment is highest, single-layer at the ends. The height difference split the bridge into three pieces held together only by vertical glue joints. In VQ/Ib, a thin vertical bond drives b down and stress up, producing a failure the testing software could not detect (as glue shear was only calculated at the glue tabs). Any future design would need extra matboard backing every vertical splice, adding to our material budget.
+
+The trapezoidal-depth approach distributed splice locations and added supporting strips beneath each one. Reviewing footage of a nearly identical bridge under load — collapsing cleanly at the glued sections with matboard barely harmed — made the pattern clear: a full-section splice concentrated at one length is a structural liability regardless of the backing beneath it. This placed importance on making sure we came up with an effective strategy to minimize failure at the bridge splices.
 
 <CTMFReference id="triz" name="TRIZ" strand="Converge" />
 
@@ -81,7 +83,7 @@ All four constraints — material budget, backed splices, offset joints, rectang
 
 <CTMFReference id="reference-design" name="Reference Design" strand="Frame" />
 
-A 600 mm matboard strip placed over the centre top deck splice acts simultaneously as glue backing and a second deck layer at the point of maximum moment. Web splices are staggered in thirds rather than aligned, scattering weak points the way brickwork distributes load. The remaining material allowed a third deck layer at the supports for added stability during testing.
+A 600 mm matboard strip placed over the centre top deck splice acts simultaneously as glue backing and a second deck layer at the point of maximum moment. Web splices are staggered in thirds rather than aligned, scattering weak points so that each one is supported by another piece of matboard to ensure a sort of continuity between different cross-sectional components of the bridge. The remaining material allowed a third deck layer at the supports for added stability during testing.
 
 <EvidenceRow>
   <EvidenceCard label="Figure 5" caption="The offset splice strategy — web joints staggered in thirds and the central matboard strip acting as both splice support and second deck layer at mid-span.">
@@ -92,7 +94,9 @@ A 600 mm matboard strip placed over the centre top deck splice acts simultaneous
   </EvidenceCard>
 </EvidenceRow>
 
-<EvidenceCard label="Figure 7 — Final Bridge Cross-Section" caption="The completed pi-girder bridge during construction, showing the staggered web splices and central matboard strip that resolved the material and glue failure constraints simultaneously.">
+<CTMFReference id="sketching" name="Sketching" strand="Represent" />
+
+<EvidenceCard label="Figure 7" caption="The completed pi-girder bridge during construction, showing the staggered web splices and central matboard strip that resolved the material and glue failure constraints simultaneously.">
   {<img src="/images/bridge-splice-construction.jpeg" alt="Final bridge design" className="w-full rounded" />}
 </EvidenceCard>
 
@@ -103,11 +107,9 @@ A 600 mm matboard strip placed over the centre top deck splice acts simultaneous
 ---
 
 <PositionReflection>
-I've found that values gained from the Praxis I project and how it shaped my position showed up frequently in this process.
-
 The decision to write a generalized testing program came from my emerging focus on efficiency in engineering design – starting with a clear context and framework streamlines the design process in the Praxis I project had an impact that rippled into every subsequent project. If I had to rewrite code for every cross-section, I would have iterated less and understood less. Building the system well at the start was a structural decision that paid off throughout the project. This project taught me the importance of my own perspective and priorities as an engineering designer and the various ways in which my position comes through in a variety of situations.
 
-I believe this project, especially in the effort and time I placed into understanding failure mechanisms from hands-on work, plays into the passion aspect of my position – I see myself as a life-long learner, and the drive I have to develop a deeper understanding about engineering concepts and the world profoundly shapes my design process.
+I believe this project, especially in the effort and time I placed into understanding failure mechanisms from hands-on work, plays into the passion aspect of my position – I see myself as a life-long learner, and the drive I have to develop a deeper understanding about engineering concepts and the world profoundly shapes my design process. I thoroughly enjoyed the testing process, no matter how tedius it may have been, and I know that was the key to my going through with it; I was the team member primarily working on the software and theoretical testing while my non-commuter team mates did the bulk of construction and diverging work.
 
 My experience working on this project taught me the value of balance between flexibility and planning, and to expect the unexpected when it comes to real-world scenarios. I learned not to get too attached to the idea of the design to the point of denying the objective facts, and to take joy in the process and in learning more about myself and my team. Learning to be more flexible in team settings, I found myself able to deal with and adapt to sudden changes in the plan.
 </PositionReflection>

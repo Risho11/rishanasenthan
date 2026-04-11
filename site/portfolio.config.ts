@@ -72,15 +72,15 @@ export interface ProjectConfig {
    *
    *  How to use:
    *    1. Export your one-pager as two images (front + back sides).
-   *    2. Drop them in public/images/ (e.g. lotion-onepager-front.jpg).
+   *    2. Drop them in public./images/ (e.g. lotion-onepager-front.jpg).
    *    3. Uncomment the onePager block for this project below and fill in paths.
    *
    *  Leave undefined (or keep commented out) until you have images ready —
    *  the section is hidden entirely when undefined. */
   onePager?: {
-    /** Path to the front side image, e.g. '/images/lotion-onepager-front.jpg' */
+    /** Path to the front side image, e.g. './images/lotion-onepager-front.jpg' */
     front: string
-    /** Path to the back side image, e.g. '/images/lotion-onepager-back.jpg' */
+    /** Path to the back side image, e.g. './images/lotion-onepager-back.jpg' */
     back: string
     /** Alt text for the front page. Defaults to "One-pager front" */
     altFront?: string
@@ -114,8 +114,8 @@ export const projects: ProjectConfig[] = [
     ],
     // ── One-pager (uncomment + fill in paths when images are ready) ─────────
     onePager: {
-      front: '/images/p1_front.jpg',
-      back:  '/images/p1_back.jpg',
+      front: './images/p1_front.jpg',
+      back:  './images/p1_back.jpg',
       altFront: 'Lotion Dispensing System one-pager, front side',
       altBack:  'Lotion Dispensing System one-pager, back side',
     },
@@ -138,8 +138,8 @@ export const projects: ProjectConfig[] = [
     ],
     // ── One-pager (uncomment + fill in paths when images are ready) ─────────
     onePager: {
-      front: '/images/civ-front.jpeg',
-      back:  '/images/civ-back.jpeg',
+      front: './images/civ-front.jpeg',
+      back:  './images/civ-back.jpeg',
       altFront: 'CIV102 Bridge Design one-pager, front side',
       altBack:  'CIV102 Bridge Design one-pager, back side',
     },
@@ -161,8 +161,8 @@ export const projects: ProjectConfig[] = [
     ],
     //── One-pager (uncomment + fill in paths when images are ready) ─────────
     onePager: {
-      front: '/images/p2_front.jpg',
-      back:  '/images/p2_back.jpg',
+      front: './images/p2_front.jpg',
+      back:  './images/p2_back.jpg',
       altFront: 'Filmography Enabler one-pager, front side',
       altBack:  'Filmography Enabler one-pager, back side',
     },

@@ -10,7 +10,7 @@ import { PositionBooklet } from '../components/PositionBooklet'
 
 // Primary structural values — given full treatment
 const structurePrimary = [
-  { label: 'Priority',   text: 'There are always many aspects of a design project to consider, and often requires informed decisions on what tasks to focus on. Setting priorities is cruicial for many points of the design process, such as design scope decisions, selecting requirements for testing, and even prioritizing time and the tasks for the team to complete by the day or week. This helps make sure things get done and have a meaningful impact.' },
+  { label: 'Priority',   text: 'There are always many aspects of a design project to consider, and often requires informed decisions on what tasks to focus on. Setting priorities is crucial for many points of the design process, such as design scope decisions, selecting requirements for testing, and even prioritizing time and the tasks for the team to complete by the day or week. This helps make sure things get done and have a meaningful impact.' },
   { label: 'Clarity',    text: 'Simplicity is key in communication, which is essential in any human-centered project. In both communicating ideas to the design team and to external stakeholders, clarity and conciseness is the pathway to understanding. Only then can passion be expressed and grasped by the audience, team members and community stakeholders alike.' },
 ]
 

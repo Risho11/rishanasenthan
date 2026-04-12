@@ -34,7 +34,9 @@ function OnePagerSection({ onePager, accent }: { onePager?: OnePager; accent: Ac
       {/* Two-column page spread */}
       <div className="grid grid-cols-2 gap-6">
         {pageLabels.map((label, i) => {
-          const imgSrc = i === 0 ? onePager?.front : onePager?.back
+          const imgSrc = [onePager?.front, onePager?.back][i]
+  ? `${import.meta.env.BASE_URL}${[onePager?.front, onePager?.back][i]}`
+  : '';
           const imgAlt = i === 0
             ? (onePager?.altFront ?? 'One-pager front')
             : (onePager?.altBack  ?? 'One-pager back')
